@@ -1,0 +1,7 @@
+
+{
+  "device_name": "DSP_SIMULATOR",
+  "sampling_rate_hz": 20000,
+  "simulation_mode": true,
+  "temperature_c": 32.5
+}
