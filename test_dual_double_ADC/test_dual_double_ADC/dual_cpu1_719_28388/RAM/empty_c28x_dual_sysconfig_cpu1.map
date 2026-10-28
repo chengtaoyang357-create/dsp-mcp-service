@@ -1,0 +1,1707 @@
+******************************************************************************
+             TMS320C2000 Linker PC v22.6.3                     
+******************************************************************************
+>> Linked Mon Jun  1 08:47:27 2026
+
+OUTPUT FILE NAME:   <empty_c28x_dual_sysconfig_cpu1.out>
+ENTRY POINT SYMBOL: "code_start"  address: 00000000
+
+
+MEMORY CONFIGURATION
+
+         name            origin    length      used     unused   attr    fill
+----------------------  --------  ---------  --------  --------  ----  --------
+  RAMM0_BEGIN           00000000   00000002  00000002  00000000  RWIX
+  RAMM0                 000001b1   0000024f  000000d4  0000017b  RWIX
+  RAMM1                 00000400   000003f8  000003f8  00000000  RWIX
+  CLATOCPU_MSGRAM       00001480   00000080  00000010  00000070  RWIX
+  CPUTOCLA_MSGRAM       00001500   00000080  00000018  00000068  RWIX
+  CLATODMA_MSGRAM       00001680   00000080  00000000  00000080  RWIX
+  DMATOCLA_MSGRAM       00001700   00000080  00000000  00000080  RWIX
+  RAMLS0                00008000   00000800  00000000  00000800  RWIX
+  RAMLS1                00008800   00000800  00000000  00000800  RWIX
+  RAMLS2                00009000   00000800  00000000  00000800  RWIX
+  RAMLS3                00009800   00000800  00000000  00000800  RWIX
+  RAMLS4                0000a000   00000800  00000262  0000059e  RWIX
+  RAMLS5                0000a800   00000800  00000000  00000800  RWIX
+  RAMLS6                0000b000   00000800  00000008  000007f8  RWIX
+  RAMLS7                0000b800   00000800  00000472  0000038e  RWIX
+  RAMD0                 0000c000   00000800  00000000  00000800  RWIX
+  RAMD1                 0000c800   00000800  00000000  00000800  RWIX
+  memCombination0       0000d000   00009000  00006c91  0000236f  RWIX
+  RAMGS9                00016000   00001000  00000000  00001000  RWIX
+  RAMGS10               00017000   00001000  00000000  00001000  RWIX
+  RAMGS11               00018000   00001000  00000a2e  000005d2  RWIX
+  RAMGS12               00019000   00001000  00000000  00001000  RWIX
+  RAMGS13               0001a000   00001000  00000000  00001000  RWIX
+  RAMGS14               0001b000   00001000  00000000  00001000  RWIX
+  RAMGS15               0001c000   00000ff8  00000000  00000ff8  RWIX
+  CMTOCPURAM            00038000   00000800  00000800  00000000  RWIX
+  CPUTOCMRAM            00039000   00000800  00000800  00000000  RWIX
+  CPU1TOCPU2RAM         0003a000   00000800  00000000  00000800  RWIX
+  CPU2TOCPU1RAM         0003b000   00000800  00000000  00000800  RWIX
+  FLASH0                00080000   00002000  00000000  00002000  RWIX
+  FLASH1                00082000   00002000  00000000  00002000  RWIX
+  FLASH2                00084000   00002000  00000000  00002000  RWIX
+  FLASH3                00086000   00002000  00000000  00002000  RWIX
+  FLASH4                00088000   00008000  00000000  00008000  RWIX
+  FLASH5                00090000   00008000  00000000  00008000  RWIX
+  FLASH6                00098000   00008000  00000000  00008000  RWIX
+  FLASH7                000a0000   00008000  00000000  00008000  RWIX
+  FLASH8                000a8000   00008000  00000000  00008000  RWIX
+  FLASH9                000b0000   00008000  00000000  00008000  RWIX
+  FLASH10               000b8000   00002000  00000000  00002000  RWIX
+  FLASH11               000ba000   00002000  00000000  00002000  RWIX
+  FLASH12               000bc000   00002000  00000000  00002000  RWIX
+  FLASH13               000be000   00002000  00000000  00002000  RWIX
+  RESET                 003fffc0   00000002  00000000  00000002  RWIX
+
+
+SECTION ALLOCATION MAP
+
+ output                                  attributes/
+section   page    origin      length       input sections
+--------  ----  ----------  ----------   ----------------
+.reset     0    003fffc0    00000000     DSECT
+
+codestart 
+*          0    00000000    00000002     
+                  00000000    00000002     f2838x_codestartbranch.obj (codestart)
+
+.TI.ramfunc 
+*          0    000001b1    00000004     
+                  000001b1    00000004     driverlib.lib : sysctl.obj (.TI.ramfunc)
+
+.cinit     0    000001b6    000000d0     
+                  000001b6    0000009b     (.cinit..data.load) [load image, compression = lzss]
+                  00000251    0000000e     (.cinit.cpuToCla1MsgRAM.load) [load image, compression = lzss]
+                  0000025f    00000001     --HOLE-- [fill = 0]
+                  00000260    00000006     (__TI_handler_table)
+                  00000266    00000004     (.cinit..bss.load) [load image, compression = zero_init]
+                  0000026a    00000004     (.cinit..scratchpad.load) [load image, compression = zero_init]
+                  0000026e    00000004     (.cinit.cla1ToCpuMsgRAM.load) [load image, compression = zero_init]
+                  00000272    00000014     (__TI_cinit_table)
+
+.stack     0    00000400    000003f8     UNINITIALIZED
+                  00000400    000003f8     --HOLE--
+
+.data      0    0000bac0    000001de     UNINITIALIZED
+                  0000bac0    000000dc     cpu1_basic.obj (.data)
+                  0000bb9c    00000020     clb_config.obj (.data:TILE1_epwm_spiHLCInstr)
+                  0000bbbc    00000002     rts2800_fpu64_eabi.lib : _lock.c.obj (.data:_lock)
+                  0000bbbe    00000002                            : _lock.c.obj (.data:_unlock)
+                  0000bbc0    00000092     auto_centering.obj (.data)
+                  0000bc52    00000026     enet_mem.obj (.data)
+                  0000bc78    00000020     clb_config.obj (.data:TILE_epwm_onlyHLCInstr)
+                  0000bc98    00000006     rts2800_fpu64_eabi.lib : exit.c.obj (.data)
+
+.text      0    0000d000    00006c91     
+                  0000d000    0000109c     cpu1_basic.obj (.text:INT_myEPWM1_ISR)
+                  0000e09c    00000ccf     board.obj (.text:EPWM_init)
+                  0000ed6b    000007bd     board.obj (.text:SYSCTL_init)
+                  0000f528    00000639     cpu1_basic.obj (.text:main)
+                  0000fb61    0000027f     board.obj (.text:PinMux_init)
+                  0000fde0    00000224     enet_lib.obj (.text:enet_decode_rx_and_send_value)
+                  00010004    000001b9     board.obj (.text:MEMCFG_init)
+                  000101bd    000001ac     auto_centering.obj (.text:auto_centering)
+                  00010369    0000013b     driverlib.lib : sysctl.obj (.text:SysCtl_setClock)
+                  000104a4    00000118                   : sysctl.obj (.text:SysCtl_isPLLValid)
+                  000105bc    00000118                   : sysctl.obj (.text:SysCtl_setAuxClock)
+                  000106d4    000000f8     clb_config.obj (.text:initTILE1_epwm_spi)
+                  000107cc    000000f5     clb_config.obj (.text:initTILE_epwm_only)
+                  000108c1    000000cc     cpu1_basic.obj (.text:cal_ADRC_LESO)
+                  0001098d    000000cb     driverlib.lib : dcc.obj (.text:DCC_verifyClockFrequency)
+                  00010a58    000000a9                   : memcfg.obj (.text:MemCfg_setProtection)
+                  00010b01    000000a4     mram.obj (.text:mram_check)
+                  00010ba5    00000092     driverlib.lib : memcfg.obj (.text:MemCfg_getInitStatus)
+                  00010c37    0000008b     adrc.obj (.text:init_ADRC)
+                  00010cc2    00000088     rts2800_fpu64_eabi.lib : fs_div28.asm.obj (.text)
+                  00010d4a    0000007e     device.obj (.text:Device_init)
+                  00010dc8    0000007d     driverlib.lib : memcfg.obj (.text:MemCfg_initSections)
+                  00010e45    00000075     board.obj (.text:EPWM_setADCTriggerSource)
+                  00010eba    00000075     enet_init.obj (.text:enet_init_io)
+                  00010f2f    00000073     driverlib.lib : dcc.obj (.text:DCC_setCounterSeeds)
+                  00010fa2    00000073                   : sysctl.obj (.text:DCC_setCounterSeeds)
+                  00011015    0000006f     board.obj (.text:CLB_configLocalInputMux)
+                  00011084    00000069     board.obj (.text:myCLB2_init)
+                  000110ed    00000067     PID.obj (.text:init_PID_controller)
+                  00011154    00000067     cm2249_cpu_cla.obj (.text:switch_ADC_IO_to_CPU1)
+                  000111bb    00000066     board.obj (.text:myCLA0_init)
+                  00011221    00000064     driverlib.lib : i2c.obj (.text:I2C_initController)
+                  00011285    00000063     cm2249_cpu_cla.obj (.text:switch_ADC_IO_to_CPU1_CLA1)
+                  000112e8    00000061     driverlib.lib : sysctl.obj (.text:SysCtl_getAuxClock)
+                  00011349    00000061     enet_pack.obj (.text:dump_u32_into_buffer)
+                  000113aa    00000061     mram.obj (.text:mram_read_32bit)
+                  0001140b    00000060     driverlib.lib : sysctl.obj (.text:SysCtl_getClock)
+                  0001146b    0000005e                   : sysctl.obj (.text:SysCtl_selectOscSourceAuxPLL)
+                  000114c9    0000005c                   : spi.obj (.text:SPI_setConfig)
+                  00011525    00000059                   : clb.obj (.text:CLB_configCounterLoadMatch)
+                  0001157e    00000055     cpu1_basic.obj (.text:cal_ADRC_CL)
+                  000115d3    00000052     driverlib.lib : gpio.obj (.text:GPIO_setPadConfig)
+                  00011625    0000004f     board.obj (.text:CLB_configGlobalInputMux)
+                  00011674    0000004c     board.obj (.text:myCLB1_init)
+                  000116c0    0000004c     board.obj (.text:myCLB3_init)
+                  0001170c    0000004c     board.obj (.text:myCLB4_init)
+                  00011758    0000004b     board.obj (.text:EPWM_isBaseValid)
+                  000117a3    0000004b     cpu1_basic.obj (.text:EPWM_isBaseValid)
+                  000117ee    0000004b     driverlib.lib : epwm.obj (.text:EPWM_isBaseValid)
+                  00011839    0000004b     board.obj (.text:EPWM_setInterruptSource)
+                  00011884    0000004a     PI.obj (.text:init_PI_controller)
+                  000118ce    00000049     driverlib.lib : sysctl.obj (.text:SysCtl_pollX1Counter)
+                  00011917    00000047                   : sysctl.obj (.text:SysCtl_selectOscSource)
+                  0001195e    00000047     remote_i2c.obj (.text:set_bias_voltage)
+                  000119a5    00000046     board.obj (.text:XBAR_invertOutputSignal)
+                  000119eb    00000046     board.obj (.text:XBAR_setOutputLatchMode)
+                  00011a31    00000045     driverlib.lib : sci.obj (.text:SCI_clearInterruptStatus)
+                  00011a76    00000045     board.obj (.text:remote_i2c_init)
+                  00011abb    00000044     board.obj (.text:GPIO_writePin)
+                  00011aff    00000044     cm2249_cpu_cla.obj (.text:GPIO_writePin)
+                  00011b43    00000044     cpu1_basic.obj (.text:GPIO_writePin)
+                  00011b87    00000044     enet_init.obj (.text:GPIO_writePin)
+                  00011bcb    00000043     cm2249_cpu_cla.obj (.text:write_and_check_cm2249)
+                  00011c0e    00000041     auto_centering.obj (.text:init_center_controller_current)
+                  00011c4f    00000040     board.obj (.text:EPWM_setActionQualifierAction)
+                  00011c8f    00000040     driverlib.lib : sysctl.obj (.text:SysCtl_selectXTAL)
+                  00011ccf    0000003e     board.obj (.text:EPWM_setCounterCompareShadowLoadMode)
+                  00011d0d    0000003e     driverlib.lib : sci.obj (.text:SCI_setConfig)
+                  00011d4b    0000003e     board.obj (.text:myCLB5_init)
+                  00011d89    0000003e     board.obj (.text:myCLB6_init)
+                  00011dc7    0000003e     board.obj (.text:myCLB7_init)
+                  00011e05    0000003e     board.obj (.text:myCLB8_init)
+                  00011e43    0000003d     driverlib.lib : interrupt.obj (.text:Interrupt_initModule)
+                  00011e80    0000003c     cpu1_basic.obj (.text:GPIO_readPin)
+                  00011ebc    0000003a     board.obj (.text:EPWM_setADCTriggerEventPrescale)
+                  00011ef6    0000003a     board.obj (.text:EPWM_setActionQualifierShadowLoadMode)
+                  00011f30    0000003a     enet_pack.obj (.text:dump_f32_into_buffer)
+                  00011f6a    00000039     board.obj (.text:GPIO_init)
+                  00011fa3    00000039     driverlib.lib : memcfg.obj (.text:MemCfg_setLSRAMControllerSel)
+                  00011fdc    00000038                   : xbar.obj (.text:XBAR_setOutputMuxConfig)
+                  00012014    00000038     sin_gen.obj (.text:next_global_sin_gen)
+                  0001204c    00000037     driverlib.lib : gpio.obj (.text:GPIO_setControllerCore)
+                  00012083    00000037                   : gpio.obj (.text:GPIO_setPinConfig)
+                  000120ba    00000037                   : gpio.obj (.text:GPIO_setQualificationMode)
+                  000120f1    00000037                   : interrupt.obj (.text:Interrupt_enable)
+                  00012128    00000037     board.obj (.text:SCI_RS232_init)
+                  0001215f    00000036     device.obj (.text:CAN_selectClockSource)
+                  00012195    00000036     driverlib.lib : sysctl.obj (.text:SysCtl_configureType)
+                  000121cb    00000034     enet_lib.obj (.text:enet_init)
+                  000121ff    00000033     board.obj (.text:DAC_SPI_init)
+                  00012232    00000033     board.obj (.text:MRAM_SPI_init)
+                  00012265    00000031     driverlib.lib : gpio.obj (.text:GPIO_setDirectionMode)
+                  00012296    0000002f                   : xbar.obj (.text:XBAR_setEPWMMuxConfig)
+                  000122c5    0000002f     auto_centering.obj (.text:init_center_controller_displacement)
+                  000122f4    0000002e     clb_config.obj (.text:CLB_writeInterface)
+                  00012322    0000002e     driverlib.lib : clb.obj (.text:CLB_writeInterface)
+                  00012350    0000002e     board.obj (.text:RUNTIME_TIMER_init)
+                  0001237e    0000002e     rts2800_fpu64_eabi.lib : copy_decompress_lzss.c.obj (.text:decompress:lzss)
+                  000123ac    0000002e     board.obj (.text:reserved_SPI_init)
+                  000123da    0000002b     board.obj (.text:CLB_isBaseValid)
+                  00012405    0000002b     clb_config.obj (.text:CLB_isBaseValid)
+                  00012430    0000002b     driverlib.lib : clb.obj (.text:CLB_isBaseValid)
+                  0001245b    0000002b     rts2800_fpu64_eabi.lib : autoinit.c.obj (.text:__TI_auto_init_nobinit_nopinit)
+                  00012486    0000002a     clb_config.obj (.text:CLB_setHLCRegisters)
+                  000124b0    0000002a     board.obj (.text:SysCtl_selectCPUForPeripheral)
+                  000124da    00000029     board.obj (.text:CLB_configureClockPrescalar)
+                  00012503    00000029     rts2800_fpu64_eabi.lib : exit.c.obj (.text)
+                  0001252c    00000028     board.obj (.text:CPUTimer_selectClockSource)
+                  00012554    00000028     board.obj (.text:EPWM_selectDigitalCompareTripInput)
+                  0001257c    00000028     board.obj (.text:EPWM_setInterruptEventCount)
+                  000125a4    00000026     driverlib.lib : cla.obj (.text:CLA_setTriggerSource)
+                  000125ca    00000026                   : memcfg.obj (.text:MemCfg_setGSRAMControllerSel)
+                  000125f0    00000025     board.obj (.text:CLB_selectInputFilter)
+                  00012615    00000025     driverlib.lib : sysctl.obj (.text:SysCtl_selectXTALSingleEnded)
+                  0001263a    00000025     clb_reg.obj (.text:init_clb_clk_200M)
+                  0001265f    00000024     clb_config.obj (.text:CLB_selectFSMInputs)
+                  00012683    00000024     clb_config.obj (.text:CLB_selectLUT4Inputs)
+                  000126a7    00000024     driverlib.lib : dcc.obj (.text:DCC_enableSingleShotMode)
+                  000126cb    00000024                   : sysctl.obj (.text:DCC_enableSingleShotMode)
+                  000126ef    00000024     board.obj (.text:EPWM_setDeadBandDelayPolarity)
+                  00012713    00000024     board.obj (.text:MemCfg_setCLAMemType)
+                  00012737    00000024     board.obj (.text:myCPUTIMER0_init)
+                  0001275b    00000024     cm2249_cpu_cla.obj (.text:write_cm2249_data_for_write)
+                  0001277f    00000022     board.obj (.text:CLB_configGPInputMux)
+                  000127a1    00000022     board.obj (.text:CLB_setOutputMask)
+                  000127c3    00000022     board.obj (.text:EPWM_setCounterCompareValue)
+                  000127e5    00000022     board.obj (.text:EPWM_setTripZoneAction)
+                  00012807    00000022     board.obj (.text:EPWM_setTripZoneDigitalCompareEventCondition)
+                  00012829    00000022     board.obj (.text:myCPUTIMER1_init)
+                  0001284b    00000021     board.obj (.text:Board_init)
+                  0001286c    00000021     device.obj (.text:Device_initGPIO)
+                  0001288d    00000021     board.obj (.text:EPWM_enableGlobalLoadRegisters)
+                  000128ae    00000021     cm2249_cpu_cla.obj (.text:release_all_cm2249_Ctrl_IO)
+                  000128cf    00000021     cpu1_basic.obj (.text:release_all_cm2249_Ctrl_IO)
+                  000128f0    0000001f     clb_config.obj (.text:CLB_configFSMNextState)
+                  0001290f    0000001f     clb_config.obj (.text:CLB_programHLCInstruction)
+                  0001292e    0000001f     board.obj (.text:EPWM_setFallingEdgeDelayCountShadowLoadMode)
+                  0001294d    0000001f     board.obj (.text:EPWM_setRisingEdgeDelayCountShadowLoadMode)
+                  0001296c    0000001e     clb_config.obj (.text:CLB_selectCounterInputs)
+                  0001298a    0000001e     driverlib.lib : dcc.obj (.text:DCC_setCounter0ClkSource)
+                  000129a8    0000001e                   : sysctl.obj (.text:DCC_setCounter0ClkSource)
+                  000129c6    0000001e                   : dcc.obj (.text:DCC_setCounter1ClkSource)
+                  000129e4    0000001e                   : sysctl.obj (.text:DCC_setCounter1ClkSource)
+                  00012a02    0000001e     device.obj (.text:Device_verifyXTAL)
+                  00012a20    0000001e     board.obj (.text:EPWM_setPhaseShift)
+                  00012a3e    0000001e     driverlib.lib : interrupt.obj (.text:Interrupt_initVectorTable)
+                  00012a5c    0000001e     sin_gen.obj (.text:set_global_sin_gen)
+                  00012a7a    0000001d     board.obj (.text:EPWM_enableSyncOutPulseSource)
+                  00012a97    0000001d     board.obj (.text:EPWM_setActionQualifierT2TriggerSource)
+                  00012ab4    0000001d     board.obj (.text:SCI_enableFIFO)
+                  00012ad1    0000001d     board.obj (.text:myOUTPUTXBAR_DAC_SPI_STE_remap_init)
+                  00012aee    0000001d     rts2800_fpu64_eabi.lib : memcpy.c.obj (.text)
+                  00012b0b    0000001c     board.obj (.text:CLB_configSPIBufferLoadSignal)
+                  00012b27    0000001c     board.obj (.text:CLB_configSPIBufferShift)
+                  00012b43    0000001c     driverlib.lib : dcc.obj (.text:DCC_getErrorStatus)
+                  00012b5f    0000001c                   : dcc.obj (.text:DCC_getSingleShotStatus)
+                  00012b7b    0000001c     board.obj (.text:EPWM_enableADCTrigger)
+                  00012b97    0000001c     board.obj (.text:EPWM_setClockPrescaler)
+                  00012bb3    0000001c     cm2249_cpu_cla.obj (.text:set_ADC_DBIO_DIRECTION)
+                  00012bcf    0000001b     clb_config.obj (.text:CLB_configAOC)
+                  00012bea    0000001b     clb_config.obj (.text:CLB_configOutputLUT)
+                  00012c05    0000001b     board.obj (.text:I2C_setOwnAddress)
+                  00012c20    0000001b     board.obj (.text:I2C_setTargetAddress)
+                  00012c3b    0000001b     board.obj (.text:SCI_isBaseValid)
+                  00012c56    0000001b     driverlib.lib : sci.obj (.text:SCI_isBaseValid)
+                  00012c71    0000001b     board.obj (.text:SPI_isBaseValid)
+                  00012c8c    0000001b     driverlib.lib : spi.obj (.text:SPI_isBaseValid)
+                  00012ca7    0000001b     clb_reg.obj (.text:SysCtl_setCLBClkDivider)
+                  00012cc2    0000001b     device.obj (.text:SysCtl_setECatClk)
+                  00012cdd    0000001b     board.obj (.text:SysCtl_setStandbyQualificationPeriod)
+                  00012cf8    0000001b     board.obj (.text:XBAR_enableOutputMux)
+                  00012d13    0000001b     board.obj (.text:XBAR_isBaseValid)
+                  00012d2e    0000001b     driverlib.lib : xbar.obj (.text:XBAR_isBaseValid)
+                  00012d49    0000001b     cm2249_cpu_cla.obj (.text:pulse_WR_cm2249)
+                  00012d64    0000001a     clb_config.obj (.text:CLB_configFSMLUTFunction)
+                  00012d7e    0000001a     clb_config.obj (.text:CLB_configLUT4Function)
+                  00012d98    0000001a     board.obj (.text:CLB_disableInputPipelineMode)
+                  00012db2    0000001a     board.obj (.text:CPUTimer_startTimer)
+                  00012dcc    0000001a     driverlib.lib : dcc.obj (.text:DCC_isBaseValid)
+                  00012de6    0000001a                   : sysctl.obj (.text:DCC_isBaseValid)
+                  00012e00    0000001a     board.obj (.text:I2C_setAddressMode)
+                  00012e1a    0000001a     board.obj (.text:I2C_setBitCount)
+                  00012e34    0000001a     board.obj (.text:I2C_setConfig)
+                  00012e4e    0000001a     board.obj (.text:I2C_setEmulationMode)
+                  00012e68    0000001a     board.obj (.text:SPI_setEmulationMode)
+                  00012e82    0000001a     board.obj (.text:SPI_setPTESignalPolarity)
+                  00012e9c    0000001a     clb_reg.obj (.text:SysCtl_CLBClkConfig)
+                  00012eb6    0000001a     driverlib.lib : sysctl.obj (.text:SysCtl_getLowSpeedClock)
+                  00012ed0    0000001a     cm2249_cpu_cla.obj (.text:reset_full_cm2249)
+                  00012eea    00000019     board.obj (.text:ADC_CONVST_init)
+                  00012f03    00000019     board.obj (.text:ADC_CS0_init)
+                  00012f1c    00000019     board.obj (.text:ADC_CS1_init)
+                  00012f35    00000019     board.obj (.text:ADC_CS2_init)
+                  00012f4e    00000019     board.obj (.text:ADC_CS3_init)
+                  00012f67    00000019     board.obj (.text:ADC_RD_init)
+                  00012f80    00000019     board.obj (.text:ADC_RESET_init)
+                  00012f99    00000019     board.obj (.text:ADC_WR_init)
+                  00012fb2    00000019     board.obj (.text:CLB_enableInputPipelineMode)
+                  00012fcb    00000019     board.obj (.text:DAC_CLR_init)
+                  00012fe4    00000019     board.obj (.text:EPWM_16A_TEST_init)
+                  00012ffd    00000019     board.obj (.text:EPWM_16B_TEST_init)
+                  00013016    00000019     board.obj (.text:SysCtl_allocateSharedPeripheral)
+                  0001302f    00000019     rts2800_fpu64_eabi.lib : boot28.asm.obj (.text)
+                  00013048    00000018     board.obj (.text:EPWM_disableFallingEdgeDelayCountShadowLoadMode)
+                  00013060    00000018     board.obj (.text:EPWM_disableRisingEdgeDelayCountShadowLoadMode)
+                  00013078    00000018     board.obj (.text:I2C_enableFIFO)
+                  00013090    00000018     driverlib.lib : sci.obj (.text:SCI_disableModule)
+                  000130a8    00000018     board.obj (.text:SCI_performSoftwareReset)
+                  000130c0    00000018     driverlib.lib : sci.obj (.text:SCI_performSoftwareReset)
+                  000130d8    00000018     board.obj (.text:SCI_resetChannels)
+                  000130f0    00000018     board.obj (.text:SCI_resetRxFIFO)
+                  00013108    00000018     board.obj (.text:SCI_resetTxFIFO)
+                  00013120    00000018     board.obj (.text:SPI_enableFIFO)
+                  00013138    00000018     board.obj (.text:SysCtl_disablePeripheral)
+                  00013150    00000018     cpu1_basic.obj (.text:SysCtl_disablePeripheral)
+                  00013168    00000018     rts2800_fpu64_eabi.lib : ll_aox28.asm.obj (.text)
+                  00013180    00000017     board.obj (.text:CLB_enableSynchronization)
+                  00013197    00000017     board.obj (.text:CPUTimer_isBaseValid)
+                  000131ae    00000017     cpu1_basic.obj (.text:CPUTimer_isBaseValid)
+                  000131c5    00000017     driverlib.lib : cputimer.obj (.text:CPUTimer_isBaseValid)
+                  000131dc    00000017     board.obj (.text:CPUTimer_setPreScaler)
+                  000131f3    00000017     board.obj (.text:SysCtl_enablePeripheral)
+                  0001320a    00000017     cpu1_basic.obj (.text:SysCtl_enablePeripheral)
+                  00013221    00000017     device.obj (.text:SysCtl_enablePeripheral)
+                  00013238    00000017     driverlib.lib : sysctl.obj (.text:SysCtl_enablePeripheral)
+                  0001324f    00000017     enet_init.obj (.text:enet_start_cm)
+                  00013266    00000016     board.obj (.text:CLA_enableTasks)
+                  0001327c    00000016     board.obj (.text:CLA_mapTaskVector)
+                  00013292    00000016     board.obj (.text:CLB_enableCLB)
+                  000132a8    00000016     clb_config.obj (.text:CLB_enablePipelineMode)
+                  000132be    00000016     driverlib.lib : dcc.obj (.text:DCC_disableDoneSignal)
+                  000132d4    00000016                   : sysctl.obj (.text:DCC_disableDoneSignal)
+                  000132ea    00000016                   : dcc.obj (.text:DCC_enableDoneSignal)
+                  00013300    00000016                   : epwm.obj (.text:EPWM_setEmulationMode)
+                  00013316    00000016                   : interrupt.obj (.text:Interrupt_defaultHandler)
+                  0001332c    00000016     device.obj (.text:SysCtl_setEMIF1ClockDivider)
+                  00013342    00000016     device.obj (.text:SysCtl_setEMIF2ClockDivider)
+                  00013358    00000016     driverlib.lib : sysctl.obj (.text:SysCtl_setSemOwner)
+                  0001336e    00000015     device.obj (.text:CAN_isBaseValid)
+                  00013383    00000015     board.obj (.text:CLA_disableBackgroundTask)
+                  00013398    00000015     board.obj (.text:CLA_enableIACK)
+                  000133ad    00000015     clb_config.obj (.text:CLB_configCounterTapSelects)
+                  000133c2    00000015     clb_config.obj (.text:CLB_configHLCEventSelect)
+                  000133d7    00000015     clb_config.obj (.text:CLB_configMiscCtrlModes)
+                  000133ec    00000015     board.obj (.text:CLB_disableSPIBufferAccess)
+                  00013401    00000015     board.obj (.text:CLB_enableOutputMaskUpdates)
+                  00013416    00000015     driverlib.lib : dcc.obj (.text:DCC_clearDoneFlag)
+                  0001342b    00000015                   : sysctl.obj (.text:DCC_clearDoneFlag)
+                  00013440    00000015                   : dcc.obj (.text:DCC_clearErrorFlag)
+                  00013455    00000015                   : sysctl.obj (.text:DCC_clearErrorFlag)
+                  0001346a    00000015                   : dcc.obj (.text:DCC_disableErrorSignal)
+                  0001347f    00000015                   : sysctl.obj (.text:DCC_disableErrorSignal)
+                  00013494    00000015     device.obj (.text:GPIO_unlockPortConfig)
+                  000134a9    00000014     board.obj (.text:ADC_BUSY_OD_init)
+                  000134bd    00000014     board.obj (.text:ADC_DB0_init)
+                  000134d1    00000014     board.obj (.text:ADC_DB10_init)
+                  000134e5    00000014     board.obj (.text:ADC_DB11_init)
+                  000134f9    00000014     board.obj (.text:ADC_DB12_init)
+                  0001350d    00000014     board.obj (.text:ADC_DB13_init)
+                  00013521    00000014     board.obj (.text:ADC_DB14_init)
+                  00013535    00000014     board.obj (.text:ADC_DB15_init)
+                  00013549    00000014     board.obj (.text:ADC_DB1_init)
+                  0001355d    00000014     board.obj (.text:ADC_DB2_init)
+                  00013571    00000014     board.obj (.text:ADC_DB3_init)
+                  00013585    00000014     board.obj (.text:ADC_DB4_init)
+                  00013599    00000014     board.obj (.text:ADC_DB5_init)
+                  000135ad    00000014     board.obj (.text:ADC_DB6_init)
+                  000135c1    00000014     board.obj (.text:ADC_DB7_init)
+                  000135d5    00000014     board.obj (.text:ADC_DB8_init)
+                  000135e9    00000014     board.obj (.text:ADC_DB9_init)
+                  000135fd    00000014     board.obj (.text:CLB_setGPREG)
+                  00013611    00000014     board.obj (.text:CPUTimer_reloadTimerCounter)
+                  00013625    00000014     board.obj (.text:CPUTimer_stopTimer)
+                  00013639    00000014     cpu1_basic.obj (.text:CPUTimer_stopTimer)
+                  0001364d    00000014     driverlib.lib : dcc.obj (.text:DCC_disableModule)
+                  00013661    00000014                   : sysctl.obj (.text:DCC_disableModule)
+                  00013675    00000014                   : dcc.obj (.text:DCC_enableErrorSignal)
+                  00013689    00000014                   : dcc.obj (.text:DCC_enableModule)
+                  0001369d    00000014                   : sysctl.obj (.text:DCC_enableModule)
+                  000136b1    00000014     board.obj (.text:EPWM_setTimeBaseCounterMode)
+                  000136c5    00000014     board.obj (.text:EPWM_setTimeBasePeriod)
+                  000136d9    00000014     remote_i2c.obj (.text:I2C_putData)
+                  000136ed    00000014     device.obj (.text:SysCtl_deviceCal)
+                  00013701    00000014     board.obj (.text:SysCtl_selectErrPinPolarity)
+                  00013715    00000014     device.obj (.text:SysCtl_setEnetClk)
+                  00013729    00000014     enet_init.obj (.text:SysCtl_setEnetClk)
+                  0001373d    00000014     board.obj (.text:SysCtl_setPeripheralAccessControl)
+                  00013751    00000014     cm2249_cpu_cla.obj (.text:read_cm2249_data)
+                  00013765    00000014     cpu1_basic.obj (.text:read_cm2249_data)
+                  00013779    00000013     cpu1_basic.obj (.text:CPUTimer_resumeTimer)
+                  0001378c    00000013     driverlib.lib : cputimer.obj (.text:CPUTimer_setEmulationMode)
+                  0001379f    00000013     device.obj (.text:Device_enableUnbondedGPIOPullupsFor176Pin)
+                  000137b2    00000013     cpu1_basic.obj (.text:EPWM_clearEventTriggerInterruptFlag)
+                  000137c5    00000013     board.obj (.text:EPWM_enableInterrupt)
+                  000137d8    00000013     board.obj (.text:I2C_disableLoopback)
+                  000137eb    00000013     board.obj (.text:I2C_disableModule)
+                  000137fe    00000013     board.obj (.text:I2C_enableModule)
+                  00013811    00000013     board.obj (.text:I2C_isBaseValid)
+                  00013824    00000013     driverlib.lib : i2c.obj (.text:I2C_isBaseValid)
+                  00013837    00000013     remote_i2c.obj (.text:I2C_isBaseValid)
+                  0001384a    00000013     remote_i2c.obj (.text:I2C_sendStartCondition)
+                  0001385d    00000013     board.obj (.text:SCI_clearOverflowStatus)
+                  00013870    00000013     board.obj (.text:SCI_enableModule)
+                  00013883    00000013     driverlib.lib : sci.obj (.text:SCI_enableModule)
+                  00013896    00000013     cm2249_cpu_cla.obj (.text:write_cm2249_data_for_read)
+                  000138a9    00000012     board.obj (.text:CPUTimer_disableInterrupt)
+                  000138bb    00000012     board.obj (.text:EPWM_setTimeBaseCounter)
+                  000138cd    00000012     board.obj (.text:I2C_setDataCount)
+                  000138df    00000012     device.obj (.text:SysCtl_setMCANClk)
+                  000138f1    00000012     board.obj (.text:SysCtl_setSyncOutputConfig)
+                  00013903    00000011     board.obj (.text:CLB_init)
+                  00013914    00000011     board.obj (.text:CPUTimer_setPeriod)
+                  00013925    00000011     device.obj (.text:Device_enableUnbondedGPIOPullups)
+                  00013936    00000011     board.obj (.text:EPWMXBAR_init)
+                  00013947    00000011     board.obj (.text:EPWM_disablePhaseShiftLoad)
+                  00013958    00000011     board.obj (.text:SCI_disableLoopback)
+                  00013969    00000011     board.obj (.text:SPI_disableLoopback)
+                  0001397a    00000011     board.obj (.text:SPI_disableModule)
+                  0001398b    00000011     board.obj (.text:SPI_enableHighSpeedMode)
+                  0001399c    00000011     board.obj (.text:SPI_enableModule)
+                  000139ad    00000011     device.obj (.text:SysCtl_setCMClk)
+                  000139be    00000010     cpu1_basic.obj (.text:CPUTimer_getTimerCount)
+                  000139ce    00000010     cpu1_basic.obj (.text:pulse_cvt_cm2249)
+                  000139de    0000000f     board.obj (.text:CLA_isBaseValid)
+                  000139ed    0000000f     cm2249_cpu_cla.obj (.text:GPIO_clearPortPins)
+                  000139fc    0000000f     cm2249_cpu_cla.obj (.text:GPIO_setPortPins)
+                  00013a0b    0000000f     board.obj (.text:Interrupt_register)
+                  00013a1a    0000000f     driverlib.lib : ipc.obj (.text:Interrupt_unregister)
+                  00013a29    0000000f     device.obj (.text:SysCtl_setEPWMClockDivider)
+                  00013a38    0000000f     driverlib.lib : sysctl.obj (.text:SysCtl_setPLLSysClk)
+                  00013a47    0000000e     clb_config.obj (.text:CLB_isAddressValid)
+                  00013a55    0000000e     driverlib.lib : clb.obj (.text:CLB_isAddressValid)
+                  00013a63    0000000e     board.obj (.text:GPIO_isPinValid)
+                  00013a71    0000000e     cm2249_cpu_cla.obj (.text:GPIO_isPinValid)
+                  00013a7f    0000000e     cpu1_basic.obj (.text:GPIO_isPinValid)
+                  00013a8d    0000000e     driverlib.lib : gpio.obj (.text:GPIO_isPinValid)
+                  00013a9b    0000000e     enet_init.obj (.text:GPIO_isPinValid)
+                  00013aa9    0000000e     board.obj (.text:XBAR_enableEPWMMux)
+                  00013ab7    0000000d     cm2249_cpu_cla.obj (.text:GPIO_readPortData)
+                  00013ac4    0000000d     cpu1_basic.obj (.text:GPIO_readPortData)
+                  00013ad1    0000000d     board.obj (.text:INTERRUPT_init)
+                  00013ade    0000000d     driverlib.lib : interrupt.obj (.text:Interrupt_disableGlobal)
+                  00013aeb    0000000d                   : interrupt.obj (.text:Interrupt_enableGlobal)
+                  00013af8    0000000d     device.obj (.text:SysCtl_setLowSpeedClock)
+                  00013b05    0000000d     rts2800_fpu64_eabi.lib : copy_zero_init.c.obj (.text:decompress:ZI:__TI_zero_init_nomemset)
+                  00013b12    0000000c     board.obj (.text:SysCtl_enableExtADCSOCSource)
+                  00013b1e    0000000c     board.obj (.text:myEPWMXBAR3_init)
+                  00013b2a    0000000c     board.obj (.text:myEPWMXBAR4_init)
+                  00013b36    0000000c     board.obj (.text:myEPWMXBAR7_init)
+                  00013b42    0000000c     rts2800_fpu64_eabi.lib : args_main.c.obj (.text)
+                  00013b4e    0000000b     board.obj (.text:MemCfg_disableCorrErrorInterrupt)
+                  00013b59    0000000b     device.obj (.text:SysCtl_disableWatchdog)
+                  00013b64    0000000b     driverlib.lib : sysctl.obj (.text:SysCtl_isMCDClockFailureDetected)
+                  00013b6f    0000000b     board.obj (.text:myEPWMXBAR2_init)
+                  00013b7a    0000000b     board.obj (.text:myEPWMXBAR5_init)
+                  00013b85    0000000b     board.obj (.text:myEPWMXBAR6_init)
+                  00013b90    0000000a     driverlib.lib : interrupt.obj (.text:Interrupt_illegalOperationHandler)
+                  00013b9a    0000000a                   : interrupt.obj (.text:Interrupt_nmiHandler)
+                  00013ba4    0000000a     board.obj (.text:SYNC_init)
+                  00013bae    0000000a     board.obj (.text:myEPWMXBAR0_init)
+                  00013bb8    0000000a     board.obj (.text:myEPWMXBAR1_init)
+                  00013bc2    00000009     board.obj (.text:MemCfg_disableROMPrefetch)
+                  00013bcb    00000009     board.obj (.text:MemCfg_enableROMWaitState)
+                  00013bd4    00000009     board.obj (.text:MemCfg_setCorrErrorThreshold)
+                  00013bdd    00000009     cm2249_cpu_cla.obj (.text:hold_CS_cm2249)
+                  00013be6    00000009     cpu1_basic.obj (.text:hold_CS_cm2249)
+                  00013bef    00000009     cm2249_cpu_cla.obj (.text:release_CS_cm2249)
+                  00013bf8    00000009     cpu1_basic.obj (.text:release_CS_cm2249)
+                  00013c01    00000009     rts2800_fpu64_eabi.lib : _lock.c.obj (.text)
+                  00013c0a    00000008                            : copy_decompress_none.c.obj (.text:decompress:none)
+                  00013c12    00000008     f2838x_codestartbranch.obj (.text)
+                  00013c1a    00000008     cm2249_cpu_cla.obj (.text:hold_RD_cm2249)
+                  00013c22    00000008     cpu1_basic.obj (.text:hold_RD_cm2249)
+                  00013c2a    00000008     cm2249_cpu_cla.obj (.text:release_RD_cm2249)
+                  00013c32    00000008     cpu1_basic.obj (.text:release_RD_cm2249)
+                  00013c3a    00000007     board.obj (.text:CPUTIMER_init)
+                  00013c41    00000007     board.obj (.text:SPI_init)
+                  00013c48    00000007     board.obj (.text:SysCtl_disableMCD)
+                  00013c4f    00000007     driverlib.lib : sysctl.obj (.text:SysCtl_resetMCD)
+                  00013c56    00000007     device.obj (.text:__error__)
+                  00013c5d    00000007     auto_centering.obj (.text:reset_auto_centering_axis)
+                  00013c64    00000006     cpu1_basic.obj (.text:Interrupt_clearACKGroup)
+                  00013c6a    00000006     auto_centering.obj (.text:get_auto_centering_axis)
+                  00013c70    00000006     cpu1_basic.obj (.text:wait_cvt_cm2249_finish)
+                  00013c76    00000005     enet_init.obj (.text:enet_init_clk)
+                  00013c7b    00000003     board.obj (.text:CLA_init)
+                  00013c7e    00000003     device_cmd.obj (.text:CMD_init)
+                  00013c81    00000003     board.obj (.text:I2C_init)
+                  00013c84    00000003     board.obj (.text:OUTPUTXBAR_init)
+                  00013c87    00000003     board.obj (.text:SCI_init)
+                  00013c8a    00000003     runtime_timer.obj (.text:get_runtime_countdown_ms)
+                  00013c8d    00000002     rts2800_fpu64_eabi.lib : pre_init.c.obj (.text)
+                  00013c8f    00000001     device_cmd.obj (.text:CMD0_init)
+                  00013c90    00000001     rts2800_fpu64_eabi.lib : startup.c.obj (.text)
+
+.init_array 
+*          0    000001b1    00000000     UNINITIALIZED
+
+.bss       0    0000b800    00000294     UNINITIALIZED
+                  0000b800    0000025e     cpu1_basic.obj (.bss)
+                  0000ba5e    00000010     cpu1_basic.obj (.bss:adc_all_channel_cla_cpu)
+                  0000ba6e    00000010     cpu1_basic.obj (.bss:adc_all_channel_cla_shadow)
+                  0000ba7e    00000010     enet_mem.obj (.bss:cpu_shadow_rx_buffer)
+                  0000ba8e    00000004     auto_centering.obj (.bss)
+                  0000ba92    00000002     enet_mem.obj (.bss)
+
+.const     0    00018000    00000a2e     
+                  00018000    000002a8     board.obj (.const:.string)
+                  000182a8    000000bd     cpu1_basic.obj (.const:.string)
+                  00018365    00000001     --HOLE-- [fill = 0]
+                  00018366    00000097     driverlib.lib : epwm.obj (.const:.string)
+                  000183fd    00000001     --HOLE-- [fill = 0]
+                  000183fe    00000097                   : gpio.obj (.const:.string)
+                  00018495    00000001     --HOLE-- [fill = 0]
+                  00018496    00000097                   : sysctl.obj (.const:.string)
+                  0001852d    00000001     --HOLE-- [fill = 0]
+                  0001852e    00000094                   : clb.obj (.const:.string)
+                  000185c2    00000094                   : dcc.obj (.const:.string)
+                  00018656    00000094                   : sci.obj (.const:.string)
+                  000186ea    00000094                   : spi.obj (.const:.string)
+                  0001877e    00000088     device.obj (.const:.string)
+                  00018806    0000004f     driverlib.lib : cputimer.obj (.const:.string)
+                  00018855    00000001     --HOLE-- [fill = 0]
+                  00018856    0000004d                   : memcfg.obj (.const:.string)
+                  000188a3    00000001     --HOLE-- [fill = 0]
+                  000188a4    0000004b                   : xbar.obj (.const:.string)
+                  000188ef    00000001     --HOLE-- [fill = 0]
+                  000188f0    0000004a                   : i2c.obj (.const:.string)
+                  0001893a    0000003d     cm2249_cpu_cla.obj (.const:.string)
+                  00018977    00000001     --HOLE-- [fill = 0]
+                  00018978    0000003d     enet_init.obj (.const:.string)
+                  000189b5    00000001     --HOLE-- [fill = 0]
+                  000189b6    0000003c     clb_config.obj (.const:.string)
+                  000189f2    0000003c     remote_i2c.obj (.const:.string)
+
+.scratchpad 
+*          0    0000b000    00000008     UNINITIALIZED
+                  0000b000    00000002     cla1_cpu1.obj (.scratchpad:Cla1Prog:Cla1Task6)
+                  0000b000    00000004     cla1_cpu1.obj (.scratchpad:Cla1Prog:Cla1Task7)
+                  0000b000    00000006     cla1_cpu1.obj (.scratchpad:Cla1Prog:GPIO_togglePortPins)
+                  0000b006    00000002     cla1_cpu1.obj (.scratchpad:Cla1Prog:Cla1Task1)
+
+cla1ToCpuMsgRAM 
+*          0    00001480    00000010     UNINITIALIZED
+                  00001480    00000010     cla1_cpu1.obj (cla1ToCpuMsgRAM)
+
+cpuToCla1MsgRAM 
+*          0    00001500    00000018     UNINITIALIZED
+                  00001500    00000018     cpu1_basic.obj (cpuToCla1MsgRAM)
+
+MSGRAM_CM_TO_CPU 
+*          0    00038000    00000800     UNINITIALIZED
+                  00038000    00000800     enet_mem.obj (MSGRAM_CM_TO_CPU)
+
+MSGRAM_CPU_TO_CM 
+*          0    00039000    00000800     
+                  00039000    00000800     enet_mem.obj (MSGRAM_CPU_TO_CM)
+
+Cla1Prog   0    0000a000    00000262     
+                  0000a000    000000d6     cla1_cpu1.obj (Cla1Prog:Cla1Task6)
+                  0000a0d6    000000d6     cla1_cpu1.obj (Cla1Prog:Cla1Task7)
+                  0000a1ac    00000058     cla1_cpu1.obj (Cla1Prog:Cla1Task1)
+                  0000a204    0000001c     delay_cla.obj (Cla1Prog)
+                  0000a220    0000001a     cla1_cpu1.obj (Cla1Prog:GPIO_togglePortPins)
+                  0000a23a    00000008     cla1_cpu1.obj (Cla1Prog:Cla1Task2)
+                  0000a242    00000008     cla1_cpu1.obj (Cla1Prog:Cla1Task3)
+                  0000a24a    00000008     cla1_cpu1.obj (Cla1Prog:Cla1Task4)
+                  0000a252    00000008     cla1_cpu1.obj (Cla1Prog:Cla1Task5)
+                  0000a25a    00000008     cla1_cpu1.obj (Cla1Prog:Cla1Task8)
+
+MODULE SUMMARY
+
+       Module                       code    ro data   rw data
+       ------                       ----    -------   -------
+    .\
+       cpu1_basic.obj               6623    189       882    
+       cla1_cpu1.obj                582     0         30     
+       delay_cla.obj                28      0         0      
+       f2838x_codestartbranch.obj   10      0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       7243    189       912    
+                                                             
+    .\centering\
+       auto_centering.obj           553     0         150    
+    +--+----------------------------+-------+---------+---------+
+       Total:                       553     0         150    
+                                                             
+    .\communicate_driver_lib\
+       cm2249_cpu_cla.obj           617     61        0      
+       mram.obj                     261     0         0      
+       remote_i2c.obj               129     60        0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       1007    121       0      
+                                                             
+    .\control_lib\
+       adrc.obj                     139     0         0      
+       PID.obj                      103     0         0      
+       PI.obj                       74      0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       316     0         0      
+                                                             
+    .\enet\
+       enet_mem.obj                 0       0         4152   
+       enet_lib.obj                 600     0         0      
+       enet_init.obj                247     61        0      
+       enet_pack.obj                155     0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       1002    61        4152   
+                                                             
+    .\expand_pwm_lib\
+       clb_reg.obj                  90      0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       90      0         0      
+                                                             
+    .\runtime_timer_lib\
+       runtime_timer.obj            3       0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       3       0         0      
+                                                             
+    .\syscfg\
+       board.obj                    11557   680       0      
+       clb_config.obj               993     60        64     
+       device.obj                   536     136       0      
+       device_cmd.obj               4       0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       13090   876       64     
+                                                             
+    .\tools\
+       sin_gen.obj                  86      0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       86      0         0      
+                                                             
+    C:/ti/C2000Ware_5_05_00_00/driverlib/f2838x/driverlib/ccs/Debug/driverlib.lib
+       sysctl.obj                   1931    151       0      
+       dcc.obj                      663     148       0      
+       memcfg.obj                   535     77        0      
+       gpio.obj                     310     151       0      
+       sci.obj                      225     148       0      
+       clb.obj                      192     148       0      
+       spi.obj                      119     148       0      
+       epwm.obj                     97      151       0      
+       interrupt.obj                214     0         0      
+       xbar.obj                     130     75        0      
+       i2c.obj                      119     74        0      
+       cputimer.obj                 42      79        0      
+       cla.obj                      38      0         0      
+       ipc.obj                      15      0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       4630    1350      0      
+                                                             
+    C:\tibase\ccs2040\ccs\tools\compiler\ti-cgt-c2000_22.6.3.LTS\lib\rts2800_fpu64_eabi.lib
+       fs_div28.asm.obj             136     0         0      
+       exit.c.obj                   41      0         6      
+       copy_decompress_lzss.c.obj   46      0         0      
+       autoinit.c.obj               43      0         0      
+       memcpy.c.obj                 29      0         0      
+       boot28.asm.obj               25      0         0      
+       ll_aox28.asm.obj             24      0         0      
+       _lock.c.obj                  9       0         4      
+       copy_zero_init.c.obj         13      0         0      
+       args_main.c.obj              12      0         0      
+       copy_decompress_none.c.obj   8       0         0      
+       pre_init.c.obj               2       0         0      
+       startup.c.obj                1       0         0      
+    +--+----------------------------+-------+---------+---------+
+       Total:                       389     0         10     
+                                                             
+       Stack:                       0       0         1016   
+       Linker Generated:            0       207       0      
+    +--+----------------------------+-------+---------+---------+
+       Grand Total:                 28409   2804      6304   
+
+
+LINKER GENERATED COPY TABLES
+
+__TI_cinit_table @ 00000272 records: 5, size/record: 4, table size: 20
+	.data: load addr=000001b6, load size=0000009b bytes, run addr=0000bac0, run size=000001de bytes, compression=lzss
+	cpuToCla1MsgRAM: load addr=00000251, load size=0000000e bytes, run addr=00001500, run size=00000018 bytes, compression=lzss
+	.bss: load addr=00000266, load size=00000004 bytes, run addr=0000b800, run size=00000294 bytes, compression=zero_init
+	.scratchpad: load addr=0000026a, load size=00000004 bytes, run addr=0000b000, run size=00000008 bytes, compression=zero_init
+	cla1ToCpuMsgRAM: load addr=0000026e, load size=00000004 bytes, run addr=00001480, run size=00000010 bytes, compression=zero_init
+
+
+LINKER GENERATED HANDLER TABLE
+
+__TI_handler_table @ 00000260 records: 3, size/record: 2, table size: 6
+	index: 0, handler: __TI_zero_init
+	index: 1, handler: __TI_decompress_lzss
+	index: 2, handler: __TI_decompress_none
+
+
+GLOBAL DATA SYMBOLS: SORTED BY DATA PAGE
+
+address     data page           name
+--------    ----------------    ----
+00000400      10 (00000400)     __stack
+
+00001480      52 (00001480)     adc_all_channel_cla
+
+00001500      54 (00001500)     dac_all_channel_data_offset
+00001508      54 (00001500)     dac_all_channel_data_cla
+
+0000b800     2e0 (0000b800)     control_flag
+0000b802     2e0 (0000b800)     disp_x1
+0000b804     2e0 (0000b800)     disp_y1
+0000b806     2e0 (0000b800)     disp_x2
+0000b808     2e0 (0000b800)     disp_y2
+0000b80a     2e0 (0000b800)     disp_z
+0000b80c     2e0 (0000b800)     disp_z1
+0000b80e     2e0 (0000b800)     disp_z2
+0000b810     2e0 (0000b800)     i_c_x1
+0000b812     2e0 (0000b800)     i_c_y1
+0000b814     2e0 (0000b800)     i_c_x2
+0000b816     2e0 (0000b800)     i_c_y2
+0000b818     2e0 (0000b800)     i_c_z
+0000b81a     2e0 (0000b800)     i_inj_x1
+0000b81c     2e0 (0000b800)     i_inj_y1
+0000b81e     2e0 (0000b800)     i_inj_x2
+0000b820     2e0 (0000b800)     i_inj_y2
+0000b822     2e0 (0000b800)     i_inj_z
+0000b824     2e0 (0000b800)     enet_time1
+0000b826     2e0 (0000b800)     enet_time2
+0000b828     2e0 (0000b800)     enet_time_delta
+0000b82a     2e0 (0000b800)     gsc
+
+0000b840     2e1 (0000b840)     pi_a1
+0000b854     2e1 (0000b840)     pi_c1
+0000b868     2e1 (0000b840)     pi_a2
+
+0000b880     2e2 (0000b880)     pi_c2
+0000b894     2e2 (0000b880)     pi_a3
+0000b8a8     2e2 (0000b880)     pi_c3
+
+0000b8c0     2e3 (0000b8c0)     pi_a4
+0000b8d4     2e3 (0000b8c0)     pi_c4
+0000b8e8     2e3 (0000b8c0)     pi_a5
+
+0000b900     2e4 (0000b900)     pi_c5
+0000b914     2e4 (0000b900)     pid_x1
+
+0000b940     2e5 (0000b940)     pid_y1
+0000b95e     2e5 (0000b940)     pid_x2
+
+0000b980     2e6 (0000b980)     pid_y2
+0000b99e     2e6 (0000b980)     pid_z
+
+0000b9c0     2e7 (0000b9c0)     adrc_x1
+0000b9de     2e7 (0000b9c0)     adrc_y1
+
+0000ba00     2e8 (0000ba00)     adrc_x2
+0000ba1e     2e8 (0000ba00)     adrc_y2
+
+0000ba40     2e9 (0000ba40)     adrc_z
+0000ba5e     2e9 (0000ba40)     adc_all_channel_cla_cpu
+0000ba6e     2e9 (0000ba40)     adc_all_channel_cla_shadow
+0000ba7e     2e9 (0000ba40)     cpu_shadow_rx_buffer
+
+0000ba92     2ea (0000ba80)     p_cpu_local_enet_checksum
+
+0000bac0     2eb (0000bac0)     time_base_period_set
+0000bac1     2eb (0000bac0)     epwm_test
+0000bac2     2eb (0000bac0)     adc_state_check
+0000bac3     2eb (0000bac0)     sci_rs232_test
+0000bac4     2eb (0000bac0)     mram_state
+0000bac5     2eb (0000bac0)     is_i2c_send
+0000bac6     2eb (0000bac0)     i2c_channel
+0000bac7     2eb (0000bac0)     start_auto_centering
+0000bac8     2eb (0000bac0)     enable_adrc_x1
+0000bac9     2eb (0000bac0)     enable_adrc_y1
+0000baca     2eb (0000bac0)     enable_adrc_x2
+0000bacb     2eb (0000bac0)     enable_adrc_y2
+0000bacc     2eb (0000bac0)     enable_adrc_z
+0000bacd     2eb (0000bac0)     epwm_overflow
+0000bace     2eb (0000bac0)     inj_x1
+0000bad0     2eb (0000bac0)     inj_x2
+0000bad2     2eb (0000bac0)     inj_y1
+0000bad4     2eb (0000bac0)     inj_y2
+0000bad6     2eb (0000bac0)     inj_z
+0000bad8     2eb (0000bac0)     time_base_period
+0000bada     2eb (0000bac0)     d_epwm1a
+0000badc     2eb (0000bac0)     d_epwm1b
+0000bade     2eb (0000bac0)     d_epwm5a
+0000bae0     2eb (0000bac0)     d_epwm7a
+0000bae2     2eb (0000bac0)     last_sync_delay_match_value
+0000bae4     2eb (0000bac0)     sync_delay_match_value
+0000bae6     2eb (0000bac0)     pi_kP_radial
+0000bae8     2eb (0000bac0)     pi_kI_radial
+0000baea     2eb (0000bac0)     pi_kP_axial
+0000baec     2eb (0000bac0)     pi_kI_axial
+0000baee     2eb (0000bac0)     ia1_ref
+0000baf0     2eb (0000bac0)     ia1_fbk
+0000baf2     2eb (0000bac0)     ic1_ref
+0000baf4     2eb (0000bac0)     ic1_fbk
+0000baf6     2eb (0000bac0)     ia2_ref
+0000baf8     2eb (0000bac0)     ia2_fbk
+0000bafa     2eb (0000bac0)     ic2_ref
+0000bafc     2eb (0000bac0)     ic2_fbk
+0000bafe     2eb (0000bac0)     ia3_ref
+
+0000bb00     2ec (0000bb00)     ia3_fbk
+0000bb02     2ec (0000bb00)     ic3_ref
+0000bb04     2ec (0000bb00)     ic3_fbk
+0000bb06     2ec (0000bb00)     ia4_ref
+0000bb08     2ec (0000bb00)     ia4_fbk
+0000bb0a     2ec (0000bb00)     ic4_ref
+0000bb0c     2ec (0000bb00)     ic4_fbk
+0000bb0e     2ec (0000bb00)     ia5_ref
+0000bb10     2ec (0000bb00)     ia5_fbk
+0000bb12     2ec (0000bb00)     ic5_ref
+0000bb14     2ec (0000bb00)     ic5_fbk
+0000bb16     2ec (0000bb00)     ic4_offset
+0000bb18     2ec (0000bb00)     ia4_offset
+0000bb1a     2ec (0000bb00)     ic3_offset
+0000bb1c     2ec (0000bb00)     ia3_offset
+0000bb1e     2ec (0000bb00)     ia1_offset
+0000bb20     2ec (0000bb00)     ic1_offset
+0000bb22     2ec (0000bb00)     ia2_offset
+0000bb24     2ec (0000bb00)     ic2_offset
+0000bb26     2ec (0000bb00)     ia5_offset
+0000bb28     2ec (0000bb00)     ic5_offset
+0000bb2a     2ec (0000bb00)     pid_kI_x1
+0000bb2c     2ec (0000bb00)     pid_f_c_x1
+0000bb2e     2ec (0000bb00)     pid_kI_y1
+0000bb30     2ec (0000bb00)     pid_f_c_y1
+0000bb32     2ec (0000bb00)     pid_kI_x2
+0000bb34     2ec (0000bb00)     pid_f_c_x2
+0000bb36     2ec (0000bb00)     pid_kI_y2
+0000bb38     2ec (0000bb00)     pid_f_c_y2
+0000bb3a     2ec (0000bb00)     pid_kP_x1
+0000bb3c     2ec (0000bb00)     pid_kD_x1
+0000bb3e     2ec (0000bb00)     pid_kP_y1
+
+0000bb40     2ed (0000bb40)     pid_kD_y1
+0000bb42     2ed (0000bb40)     pid_kP_x2
+0000bb44     2ed (0000bb40)     pid_kD_x2
+0000bb46     2ed (0000bb40)     pid_kP_y2
+0000bb48     2ed (0000bb40)     pid_kD_y2
+0000bb4a     2ed (0000bb40)     pid_kP_z_step_1
+0000bb4c     2ed (0000bb40)     pid_kD_z_step_1
+0000bb4e     2ed (0000bb40)     pid_kP_z_step_2
+0000bb50     2ed (0000bb40)     pid_kD_z_step_2
+0000bb52     2ed (0000bb40)     pid_z_step_cnt
+0000bb54     2ed (0000bb40)     pid_kP_z
+0000bb56     2ed (0000bb40)     pid_kD_z
+0000bb58     2ed (0000bb40)     pid_kI_z
+0000bb5a     2ed (0000bb40)     pid_f_c_z
+0000bb5c     2ed (0000bb40)     disp_x1_offset
+0000bb5e     2ed (0000bb40)     disp_y1_offset
+0000bb60     2ed (0000bb40)     disp_x2_offset
+0000bb62     2ed (0000bb40)     disp_y2_offset
+0000bb64     2ed (0000bb40)     disp_z1_offset
+0000bb66     2ed (0000bb40)     disp_z2_offset
+0000bb68     2ed (0000bb40)     disp_x1_offset_shadow
+0000bb6a     2ed (0000bb40)     disp_y1_offset_shadow
+0000bb6c     2ed (0000bb40)     disp_x2_offset_shadow
+0000bb6e     2ed (0000bb40)     disp_y2_offset_shadow
+0000bb70     2ed (0000bb40)     disp_z1_offset_shadow
+0000bb72     2ed (0000bb40)     disp_z2_offset_shadow
+0000bb74     2ed (0000bb40)     i2c_a_voltage
+0000bb76     2ed (0000bb40)     test_ipm_d
+0000bb78     2ed (0000bb40)     theta_x1_deg
+0000bb7a     2ed (0000bb40)     theta_y1_deg
+0000bb7c     2ed (0000bb40)     theta_x2_deg
+0000bb7e     2ed (0000bb40)     theta_y2_deg
+
+0000bb80     2ee (0000bb80)     A_theta_inv_x1y1
+0000bb82     2ee (0000bb80)     A_theta_inv_x2y2
+0000bb84     2ee (0000bb80)     test_epwm_cnt
+0000bb86     2ee (0000bb80)     pwm_cnt
+0000bb88     2ee (0000bb80)     epwm_cnt_test0
+0000bb8a     2ee (0000bb80)     epwm_cnt_test1
+0000bb8c     2ee (0000bb80)     epwm_cnt_error
+0000bb8e     2ee (0000bb80)     inj_x1_enable
+0000bb90     2ee (0000bb80)     inj_y1_enable
+0000bb92     2ee (0000bb80)     inj_x2_enable
+0000bb94     2ee (0000bb80)     inj_y2_enable
+0000bb96     2ee (0000bb80)     inj_z_enable
+0000bb98     2ee (0000bb80)     inj_c_fre
+0000bb9a     2ee (0000bb80)     max_enet_time
+0000bb9c     2ee (0000bb80)     TILE1_epwm_spiHLCInstr
+0000bbbc     2ee (0000bb80)     _lock
+0000bbbe     2ee (0000bb80)     _unlock
+
+0000bc00     2f0 (0000bc00)     auto_centering_controller
+
+0000bc52     2f1 (0000bc40)     enet_pack_cnt
+0000bc53     2f1 (0000bc40)     enet_over_time_cnt
+0000bc54     2f1 (0000bc40)     enet_rx_msg_id
+0000bc55     2f1 (0000bc40)     enet_rx_this_msg_id
+0000bc56     2f1 (0000bc40)     enet_down_sample_cnt
+0000bc57     2f1 (0000bc40)     cm_wait_cnt
+0000bc58     2f1 (0000bc40)     last_enet_pack_cnt
+0000bc59     2f1 (0000bc40)     enet_tx_offset
+0000bc5a     2f1 (0000bc40)     enet_tx_buffer_0
+0000bc5c     2f1 (0000bc40)     enet_tx_buffer_1
+0000bc5e     2f1 (0000bc40)     lazy_enet_tx_buffer
+0000bc60     2f1 (0000bc40)     enet_no
+0000bc62     2f1 (0000bc40)     enet_rx_buffer
+0000bc64     2f1 (0000bc40)     cm_send_state
+0000bc66     2f1 (0000bc40)     cm_init_state
+0000bc68     2f1 (0000bc40)     current_enet_tx_buffer
+0000bc6a     2f1 (0000bc40)     cpu_enet_checksum
+0000bc6c     2f1 (0000bc40)     cpu_local_enet_checksum
+0000bc6e     2f1 (0000bc40)     cm_send_test_step
+0000bc70     2f1 (0000bc40)     enet_local_ip
+0000bc72     2f1 (0000bc40)     enet_remote_ip
+0000bc74     2f1 (0000bc40)     enet_remote_port
+0000bc76     2f1 (0000bc40)     enet_local_port
+0000bc78     2f1 (0000bc40)     TILE_epwm_onlyHLCInstr
+
+0000bc98     2f2 (0000bc80)     __TI_enable_exit_profile_output
+0000bc9a     2f2 (0000bc80)     __TI_cleanup_ptr
+0000bc9c     2f2 (0000bc80)     __TI_dtors_ptr
+
+00038000     e00 (00038000)     cm_to_cpu1_mem
+
+00039000     e40 (00039000)     cpu1_to_cm_mem
+
+
+GLOBAL SYMBOLS: SORTED ALPHABETICALLY BY Name 
+
+page  address   name                                     
+----  -------   ----                                     
+0     000134a9  ADC_BUSY_OD_init                         
+0     00012eea  ADC_CONVST_init                          
+0     00012f03  ADC_CS0_init                             
+0     00012f1c  ADC_CS1_init                             
+0     00012f35  ADC_CS2_init                             
+0     00012f4e  ADC_CS3_init                             
+0     000134bd  ADC_DB0_init                             
+0     000134d1  ADC_DB10_init                            
+0     000134e5  ADC_DB11_init                            
+0     000134f9  ADC_DB12_init                            
+0     0001350d  ADC_DB13_init                            
+0     00013521  ADC_DB14_init                            
+0     00013535  ADC_DB15_init                            
+0     00013549  ADC_DB1_init                             
+0     0001355d  ADC_DB2_init                             
+0     00013571  ADC_DB3_init                             
+0     00013585  ADC_DB4_init                             
+0     00013599  ADC_DB5_init                             
+0     000135ad  ADC_DB6_init                             
+0     000135c1  ADC_DB7_init                             
+0     000135d5  ADC_DB8_init                             
+0     000135e9  ADC_DB9_init                             
+0     00012f67  ADC_RD_init                              
+0     00012f80  ADC_RESET_init                           
+0     00012f99  ADC_WR_init                              
+0     0000bb80  A_theta_inv_x1y1                         
+0     0000bb82  A_theta_inv_x2y2                         
+0     0001284b  Board_init                               
+0     00012503  C$$EXIT                                  
+0     00013c7b  CLA_init                                 
+0     000125a4  CLA_setTriggerSource                     
+0     00011525  CLB_configCounterLoadMatch               
+0     00013903  CLB_init                                 
+0     00013c8f  CMD0_init                                
+0     00013c7e  CMD_init                                 
+0     00013c3a  CPUTIMER_init                            
+0     0001378c  CPUTimer_setEmulationMode                
+0     0000a1ac  Cla1Task1                                
+0     0000a23a  Cla1Task2                                
+0     0000a242  Cla1Task3                                
+0     0000a24a  Cla1Task4                                
+0     0000a252  Cla1Task5                                
+0     0000a000  Cla1Task6                                
+0     0000a0d6  Cla1Task7                                
+0     0000a25a  Cla1Task8                                
+0     00012fcb  DAC_CLR_init                             
+0     000121ff  DAC_SPI_init                             
+0     0001098d  DCC_verifyClockFrequency                 
+0     00013925  Device_enableUnbondedGPIOPullups         
+0     0001379f  Device_enableUnbondedGPIOPullupsFor176Pin
+0     00010d4a  Device_init                              
+0     0001286c  Device_initGPIO                          
+0     00012a02  Device_verifyXTAL                        
+0     00013936  EPWMXBAR_init                            
+0     00012fe4  EPWM_16A_TEST_init                       
+0     00012ffd  EPWM_16B_TEST_init                       
+0     0000e09c  EPWM_init                                
+0     00013300  EPWM_setEmulationMode                    
+0     00011f6a  GPIO_init                                
+0     0001204c  GPIO_setControllerCore                   
+0     00012265  GPIO_setDirectionMode                    
+0     000115d3  GPIO_setPadConfig                        
+0     00012083  GPIO_setPinConfig                        
+0     000120ba  GPIO_setQualificationMode                
+0     00013c81  I2C_init                                 
+0     00011221  I2C_initController                       
+0     00013ad1  INTERRUPT_init                           
+0     0000d000  INT_myEPWM1_ISR                          
+0     00013316  Interrupt_defaultHandler                 
+0     000120f1  Interrupt_enable                         
+0     00013b90  Interrupt_illegalOperationHandler        
+0     00011e43  Interrupt_initModule                     
+0     00012a3e  Interrupt_initVectorTable                
+0     00013b9a  Interrupt_nmiHandler                     
+0     00010004  MEMCFG_init                              
+0     00012232  MRAM_SPI_init                            
+0     00010ba5  MemCfg_getInitStatus                     
+0     00010dc8  MemCfg_initSections                      
+0     000125ca  MemCfg_setGSRAMControllerSel             
+0     00011fa3  MemCfg_setLSRAMControllerSel             
+0     00010a58  MemCfg_setProtection                     
+0     00013c84  OUTPUTXBAR_init                          
+0     0000fb61  PinMux_init                              
+0     00012350  RUNTIME_TIMER_init                       
+0     00012128  SCI_RS232_init                           
+0     00011a31  SCI_clearInterruptStatus                 
+0     00013c87  SCI_init                                 
+0     00011d0d  SCI_setConfig                            
+0     00013c41  SPI_init                                 
+0     000114c9  SPI_setConfig                            
+0     00013ba4  SYNC_init                                
+0     0000ed6b  SYSCTL_init                              
+0     00012195  SysCtl_configureType                     
+0     000001b1  SysCtl_delay                             
+0     000112e8  SysCtl_getAuxClock                       
+0     0001140b  SysCtl_getClock                          
+0     00012eb6  SysCtl_getLowSpeedClock                  
+0     000104a4  SysCtl_isPLLValid                        
+0     00011917  SysCtl_selectOscSource                   
+0     0001146b  SysCtl_selectOscSourceAuxPLL             
+0     00011c8f  SysCtl_selectXTAL                        
+0     00012615  SysCtl_selectXTALSingleEnded             
+0     000105bc  SysCtl_setAuxClock                       
+0     00010369  SysCtl_setClock                          
+0     00013358  SysCtl_setSemOwner                       
+0     0000bb9c  TILE1_epwm_spiHLCInstr                   
+0     0000bc78  TILE_epwm_onlyHLCInstr                   
+0     00012296  XBAR_setEPWMMuxConfig                    
+0     00011fdc  XBAR_setOutputMuxConfig                  
+0     00000272  __TI_CINIT_Base                          
+0     00000286  __TI_CINIT_Limit                         
+0     00000286  __TI_CINIT_Warm                          
+0     00000260  __TI_Handler_Table_Base                  
+0     00000266  __TI_Handler_Table_Limit                 
+0     000007f8  __TI_STACK_END                           
+abs   000003f8  __TI_STACK_SIZE                          
+0     0001245b  __TI_auto_init_nobinit_nopinit           
+0     0000bc9a  __TI_cleanup_ptr                         
+0     0001237e  __TI_decompress_lzss                     
+0     00013c0a  __TI_decompress_none                     
+0     0000bc9c  __TI_dtors_ptr                           
+0     0000bc98  __TI_enable_exit_profile_output          
+abs   ffffffff  __TI_pprof_out_hndl                      
+abs   ffffffff  __TI_prof_data_size                      
+abs   ffffffff  __TI_prof_data_start                     
+0     00013b05  __TI_zero_init_nomemset                  
+0     00013168  __c28xabi_andll                          
+0     00010cc2  __c28xabi_divf                           
+0     00013170  __c28xabi_orll                           
+0     00013178  __c28xabi_xorll                          
+n/a   UNDEFED   __c_args__                               
+0     00013c56  __error__                                
+0     00000400  __stack                                  
+0     00013b42  _args_main                               
+0     0001302f  _c_int00                                 
+0     0000bbbc  _lock                                    
+0     00013c09  _nop                                     
+0     00013c05  _register_lock                           
+0     00013c01  _register_unlock                         
+0     00013c90  _system_post_cinit                       
+0     00013c8d  _system_pre_init                         
+0     0000bbbe  _unlock                                  
+0     00012503  abort                                    
+0     00001480  adc_all_channel_cla                      
+0     0000ba5e  adc_all_channel_cla_cpu                  
+0     0000ba6e  adc_all_channel_cla_shadow               
+0     0000bac2  adc_state_check                          
+0     0000b9c0  adrc_x1                                  
+0     0000ba00  adrc_x2                                  
+0     0000b9de  adrc_y1                                  
+0     0000ba1e  adrc_y2                                  
+0     0000ba40  adrc_z                                   
+0     000101bd  auto_centering                           
+0     0000bc00  auto_centering_controller                
+0     0000bc66  cm_init_state                            
+0     0000bc64  cm_send_state                            
+0     0000bc6e  cm_send_test_step                        
+0     00038000  cm_to_cpu1_mem                           
+0     0000bc57  cm_wait_cnt                              
+0     00000000  code_start                               
+0     0000b800  control_flag                             
+0     00039000  cpu1_to_cm_mem                           
+0     0000bc6a  cpu_enet_checksum                        
+0     0000bc6c  cpu_local_enet_checksum                  
+0     0000ba7e  cpu_shadow_rx_buffer                     
+0     0000bc68  current_enet_tx_buffer                   
+0     0000bada  d_epwm1a                                 
+0     0000badc  d_epwm1b                                 
+0     0000bade  d_epwm5a                                 
+0     0000bae0  d_epwm7a                                 
+0     00001508  dac_all_channel_data_cla                 
+0     00001500  dac_all_channel_data_offset              
+0     0000a204  delay_cla                                
+0     0000b802  disp_x1                                  
+0     0000bb5c  disp_x1_offset                           
+0     0000bb68  disp_x1_offset_shadow                    
+0     0000b806  disp_x2                                  
+0     0000bb60  disp_x2_offset                           
+0     0000bb6c  disp_x2_offset_shadow                    
+0     0000b804  disp_y1                                  
+0     0000bb5e  disp_y1_offset                           
+0     0000bb6a  disp_y1_offset_shadow                    
+0     0000b808  disp_y2                                  
+0     0000bb62  disp_y2_offset                           
+0     0000bb6e  disp_y2_offset_shadow                    
+0     0000b80a  disp_z                                   
+0     0000b80c  disp_z1                                  
+0     0000bb64  disp_z1_offset                           
+0     0000bb70  disp_z1_offset_shadow                    
+0     0000b80e  disp_z2                                  
+0     0000bb66  disp_z2_offset                           
+0     0000bb72  disp_z2_offset_shadow                    
+0     00011f30  dump_f32_into_buffer                     
+0     00011349  dump_u32_into_buffer                     
+0     0000bac8  enable_adrc_x1                           
+0     0000baca  enable_adrc_x2                           
+0     0000bac9  enable_adrc_y1                           
+0     0000bacb  enable_adrc_y2                           
+0     0000bacc  enable_adrc_z                            
+0     0000fde0  enet_decode_rx_and_send_value            
+0     0000bc56  enet_down_sample_cnt                     
+0     000121cb  enet_init                                
+0     00013c76  enet_init_clk                            
+0     00010eba  enet_init_io                             
+0     0000bc70  enet_local_ip                            
+0     0000bc76  enet_local_port                          
+0     0000bc60  enet_no                                  
+0     0000bc53  enet_over_time_cnt                       
+0     0000bc52  enet_pack_cnt                            
+0     0000bc72  enet_remote_ip                           
+0     0000bc74  enet_remote_port                         
+0     0000bc62  enet_rx_buffer                           
+0     0000bc54  enet_rx_msg_id                           
+0     0000bc55  enet_rx_this_msg_id                      
+0     0001324f  enet_start_cm                            
+0     0000b824  enet_time1                               
+0     0000b826  enet_time2                               
+0     0000b828  enet_time_delta                          
+0     0000bc5a  enet_tx_buffer_0                         
+0     0000bc5c  enet_tx_buffer_1                         
+0     0000bc59  enet_tx_offset                           
+0     0000bb8c  epwm_cnt_error                           
+0     0000bb88  epwm_cnt_test0                           
+0     0000bb8a  epwm_cnt_test1                           
+0     0000bacd  epwm_overflow                            
+0     0000bac1  epwm_test                                
+0     00012505  exit                                     
+0     00013c6a  get_auto_centering_axis                  
+0     00013c8a  get_runtime_countdown_ms                 
+0     0000b82a  gsc                                      
+0     0000bb74  i2c_a_voltage                            
+0     0000bac6  i2c_channel                              
+0     0000b810  i_c_x1                                   
+0     0000b814  i_c_x2                                   
+0     0000b812  i_c_y1                                   
+0     0000b816  i_c_y2                                   
+0     0000b818  i_c_z                                    
+0     0000b81a  i_inj_x1                                 
+0     0000b81e  i_inj_x2                                 
+0     0000b81c  i_inj_y1                                 
+0     0000b820  i_inj_y2                                 
+0     0000b822  i_inj_z                                  
+0     0000baf0  ia1_fbk                                  
+0     0000bb1e  ia1_offset                               
+0     0000baee  ia1_ref                                  
+0     0000baf8  ia2_fbk                                  
+0     0000bb22  ia2_offset                               
+0     0000baf6  ia2_ref                                  
+0     0000bb00  ia3_fbk                                  
+0     0000bb1c  ia3_offset                               
+0     0000bafe  ia3_ref                                  
+0     0000bb08  ia4_fbk                                  
+0     0000bb18  ia4_offset                               
+0     0000bb06  ia4_ref                                  
+0     0000bb10  ia5_fbk                                  
+0     0000bb26  ia5_offset                               
+0     0000bb0e  ia5_ref                                  
+0     0000baf4  ic1_fbk                                  
+0     0000bb20  ic1_offset                               
+0     0000baf2  ic1_ref                                  
+0     0000bafc  ic2_fbk                                  
+0     0000bb24  ic2_offset                               
+0     0000bafa  ic2_ref                                  
+0     0000bb04  ic3_fbk                                  
+0     0000bb1a  ic3_offset                               
+0     0000bb02  ic3_ref                                  
+0     0000bb0c  ic4_fbk                                  
+0     0000bb16  ic4_offset                               
+0     0000bb0a  ic4_ref                                  
+0     0000bb14  ic5_fbk                                  
+0     0000bb28  ic5_offset                               
+0     0000bb12  ic5_ref                                  
+0     000106d4  initTILE1_epwm_spi                       
+0     000107cc  initTILE_epwm_only                       
+0     00010c37  init_ADRC                                
+0     000110ed  init_PID_controller                      
+0     00011884  init_PI_controller                       
+0     00011c0e  init_center_controller_current           
+0     000122c5  init_center_controller_displacement      
+0     0001263a  init_clb_clk_200M                        
+0     0000bb98  inj_c_fre                                
+0     0000bace  inj_x1                                   
+0     0000bb8e  inj_x1_enable                            
+0     0000bad0  inj_x2                                   
+0     0000bb92  inj_x2_enable                            
+0     0000bad2  inj_y1                                   
+0     0000bb90  inj_y1_enable                            
+0     0000bad4  inj_y2                                   
+0     0000bb94  inj_y2_enable                            
+0     0000bad6  inj_z                                    
+0     0000bb96  inj_z_enable                             
+0     0000bac5  is_i2c_send                              
+0     0000bc58  last_enet_pack_cnt                       
+0     0000bae2  last_sync_delay_match_value              
+0     0000bc5e  lazy_enet_tx_buffer                      
+0     0000f528  main                                     
+0     0000bb9a  max_enet_time                            
+0     00012aee  memcpy                                   
+0     00010b01  mram_check                               
+0     000113aa  mram_read_32bit                          
+0     0000bac4  mram_state                               
+0     000111bb  myCLA0_init                              
+0     00011674  myCLB1_init                              
+0     00011084  myCLB2_init                              
+0     000116c0  myCLB3_init                              
+0     0001170c  myCLB4_init                              
+0     00011d4b  myCLB5_init                              
+0     00011d89  myCLB6_init                              
+0     00011dc7  myCLB7_init                              
+0     00011e05  myCLB8_init                              
+0     00012737  myCPUTIMER0_init                         
+0     00012829  myCPUTIMER1_init                         
+0     00013bae  myEPWMXBAR0_init                         
+0     00013bb8  myEPWMXBAR1_init                         
+0     00013b6f  myEPWMXBAR2_init                         
+0     00013b1e  myEPWMXBAR3_init                         
+0     00013b2a  myEPWMXBAR4_init                         
+0     00013b7a  myEPWMXBAR5_init                         
+0     00013b85  myEPWMXBAR6_init                         
+0     00013b36  myEPWMXBAR7_init                         
+0     00012ad1  myOUTPUTXBAR_DAC_SPI_STE_remap_init      
+0     00012014  next_global_sin_gen                      
+0     0000ba92  p_cpu_local_enet_checksum                
+0     0000b840  pi_a1                                    
+0     0000b868  pi_a2                                    
+0     0000b894  pi_a3                                    
+0     0000b8c0  pi_a4                                    
+0     0000b8e8  pi_a5                                    
+0     0000b854  pi_c1                                    
+0     0000b880  pi_c2                                    
+0     0000b8a8  pi_c3                                    
+0     0000b8d4  pi_c4                                    
+0     0000b900  pi_c5                                    
+0     0000baec  pi_kI_axial                              
+0     0000bae8  pi_kI_radial                             
+0     0000baea  pi_kP_axial                              
+0     0000bae6  pi_kP_radial                             
+0     0000bb2c  pid_f_c_x1                               
+0     0000bb34  pid_f_c_x2                               
+0     0000bb30  pid_f_c_y1                               
+0     0000bb38  pid_f_c_y2                               
+0     0000bb5a  pid_f_c_z                                
+0     0000bb3c  pid_kD_x1                                
+0     0000bb44  pid_kD_x2                                
+0     0000bb40  pid_kD_y1                                
+0     0000bb48  pid_kD_y2                                
+0     0000bb56  pid_kD_z                                 
+0     0000bb4c  pid_kD_z_step_1                          
+0     0000bb50  pid_kD_z_step_2                          
+0     0000bb2a  pid_kI_x1                                
+0     0000bb32  pid_kI_x2                                
+0     0000bb2e  pid_kI_y1                                
+0     0000bb36  pid_kI_y2                                
+0     0000bb58  pid_kI_z                                 
+0     0000bb3a  pid_kP_x1                                
+0     0000bb42  pid_kP_x2                                
+0     0000bb3e  pid_kP_y1                                
+0     0000bb46  pid_kP_y2                                
+0     0000bb54  pid_kP_z                                 
+0     0000bb4a  pid_kP_z_step_1                          
+0     0000bb4e  pid_kP_z_step_2                          
+0     0000b914  pid_x1                                   
+0     0000b95e  pid_x2                                   
+0     0000b940  pid_y1                                   
+0     0000b980  pid_y2                                   
+0     0000b99e  pid_z                                    
+0     0000bb52  pid_z_step_cnt                           
+0     0000bb86  pwm_cnt                                  
+0     00011a76  remote_i2c_init                          
+0     000123ac  reserved_SPI_init                        
+0     00013c5d  reset_auto_centering_axis                
+0     00012ed0  reset_full_cm2249                        
+0     0000bac3  sci_rs232_test                           
+0     00012bb3  set_ADC_DBIO_DIRECTION                   
+0     0001195e  set_bias_voltage                         
+0     00012a5c  set_global_sin_gen                       
+0     0000bac7  start_auto_centering                     
+0     00011154  switch_ADC_IO_to_CPU1                    
+0     00011285  switch_ADC_IO_to_CPU1_CLA1               
+0     0000bae4  sync_delay_match_value                   
+0     0000bb84  test_epwm_cnt                            
+0     0000bb76  test_ipm_d                               
+0     0000bb78  theta_x1_deg                             
+0     0000bb7c  theta_x2_deg                             
+0     0000bb7a  theta_y1_deg                             
+0     0000bb7e  theta_y2_deg                             
+0     0000bad8  time_base_period                         
+0     0000bac0  time_base_period_set                     
+0     00011bcb  write_and_check_cm2249                   
+
+
+GLOBAL SYMBOLS: SORTED BY Symbol Address 
+
+page  address   name                                     
+----  -------   ----                                     
+0     00000000  code_start                               
+0     000001b1  SysCtl_delay                             
+0     00000260  __TI_Handler_Table_Base                  
+0     00000266  __TI_Handler_Table_Limit                 
+0     00000272  __TI_CINIT_Base                          
+0     00000286  __TI_CINIT_Limit                         
+0     00000286  __TI_CINIT_Warm                          
+0     00000400  __stack                                  
+0     000007f8  __TI_STACK_END                           
+0     00001480  adc_all_channel_cla                      
+0     00001500  dac_all_channel_data_offset              
+0     00001508  dac_all_channel_data_cla                 
+0     0000a000  Cla1Task6                                
+0     0000a0d6  Cla1Task7                                
+0     0000a1ac  Cla1Task1                                
+0     0000a204  delay_cla                                
+0     0000a23a  Cla1Task2                                
+0     0000a242  Cla1Task3                                
+0     0000a24a  Cla1Task4                                
+0     0000a252  Cla1Task5                                
+0     0000a25a  Cla1Task8                                
+0     0000b800  control_flag                             
+0     0000b802  disp_x1                                  
+0     0000b804  disp_y1                                  
+0     0000b806  disp_x2                                  
+0     0000b808  disp_y2                                  
+0     0000b80a  disp_z                                   
+0     0000b80c  disp_z1                                  
+0     0000b80e  disp_z2                                  
+0     0000b810  i_c_x1                                   
+0     0000b812  i_c_y1                                   
+0     0000b814  i_c_x2                                   
+0     0000b816  i_c_y2                                   
+0     0000b818  i_c_z                                    
+0     0000b81a  i_inj_x1                                 
+0     0000b81c  i_inj_y1                                 
+0     0000b81e  i_inj_x2                                 
+0     0000b820  i_inj_y2                                 
+0     0000b822  i_inj_z                                  
+0     0000b824  enet_time1                               
+0     0000b826  enet_time2                               
+0     0000b828  enet_time_delta                          
+0     0000b82a  gsc                                      
+0     0000b840  pi_a1                                    
+0     0000b854  pi_c1                                    
+0     0000b868  pi_a2                                    
+0     0000b880  pi_c2                                    
+0     0000b894  pi_a3                                    
+0     0000b8a8  pi_c3                                    
+0     0000b8c0  pi_a4                                    
+0     0000b8d4  pi_c4                                    
+0     0000b8e8  pi_a5                                    
+0     0000b900  pi_c5                                    
+0     0000b914  pid_x1                                   
+0     0000b940  pid_y1                                   
+0     0000b95e  pid_x2                                   
+0     0000b980  pid_y2                                   
+0     0000b99e  pid_z                                    
+0     0000b9c0  adrc_x1                                  
+0     0000b9de  adrc_y1                                  
+0     0000ba00  adrc_x2                                  
+0     0000ba1e  adrc_y2                                  
+0     0000ba40  adrc_z                                   
+0     0000ba5e  adc_all_channel_cla_cpu                  
+0     0000ba6e  adc_all_channel_cla_shadow               
+0     0000ba7e  cpu_shadow_rx_buffer                     
+0     0000ba92  p_cpu_local_enet_checksum                
+0     0000bac0  time_base_period_set                     
+0     0000bac1  epwm_test                                
+0     0000bac2  adc_state_check                          
+0     0000bac3  sci_rs232_test                           
+0     0000bac4  mram_state                               
+0     0000bac5  is_i2c_send                              
+0     0000bac6  i2c_channel                              
+0     0000bac7  start_auto_centering                     
+0     0000bac8  enable_adrc_x1                           
+0     0000bac9  enable_adrc_y1                           
+0     0000baca  enable_adrc_x2                           
+0     0000bacb  enable_adrc_y2                           
+0     0000bacc  enable_adrc_z                            
+0     0000bacd  epwm_overflow                            
+0     0000bace  inj_x1                                   
+0     0000bad0  inj_x2                                   
+0     0000bad2  inj_y1                                   
+0     0000bad4  inj_y2                                   
+0     0000bad6  inj_z                                    
+0     0000bad8  time_base_period                         
+0     0000bada  d_epwm1a                                 
+0     0000badc  d_epwm1b                                 
+0     0000bade  d_epwm5a                                 
+0     0000bae0  d_epwm7a                                 
+0     0000bae2  last_sync_delay_match_value              
+0     0000bae4  sync_delay_match_value                   
+0     0000bae6  pi_kP_radial                             
+0     0000bae8  pi_kI_radial                             
+0     0000baea  pi_kP_axial                              
+0     0000baec  pi_kI_axial                              
+0     0000baee  ia1_ref                                  
+0     0000baf0  ia1_fbk                                  
+0     0000baf2  ic1_ref                                  
+0     0000baf4  ic1_fbk                                  
+0     0000baf6  ia2_ref                                  
+0     0000baf8  ia2_fbk                                  
+0     0000bafa  ic2_ref                                  
+0     0000bafc  ic2_fbk                                  
+0     0000bafe  ia3_ref                                  
+0     0000bb00  ia3_fbk                                  
+0     0000bb02  ic3_ref                                  
+0     0000bb04  ic3_fbk                                  
+0     0000bb06  ia4_ref                                  
+0     0000bb08  ia4_fbk                                  
+0     0000bb0a  ic4_ref                                  
+0     0000bb0c  ic4_fbk                                  
+0     0000bb0e  ia5_ref                                  
+0     0000bb10  ia5_fbk                                  
+0     0000bb12  ic5_ref                                  
+0     0000bb14  ic5_fbk                                  
+0     0000bb16  ic4_offset                               
+0     0000bb18  ia4_offset                               
+0     0000bb1a  ic3_offset                               
+0     0000bb1c  ia3_offset                               
+0     0000bb1e  ia1_offset                               
+0     0000bb20  ic1_offset                               
+0     0000bb22  ia2_offset                               
+0     0000bb24  ic2_offset                               
+0     0000bb26  ia5_offset                               
+0     0000bb28  ic5_offset                               
+0     0000bb2a  pid_kI_x1                                
+0     0000bb2c  pid_f_c_x1                               
+0     0000bb2e  pid_kI_y1                                
+0     0000bb30  pid_f_c_y1                               
+0     0000bb32  pid_kI_x2                                
+0     0000bb34  pid_f_c_x2                               
+0     0000bb36  pid_kI_y2                                
+0     0000bb38  pid_f_c_y2                               
+0     0000bb3a  pid_kP_x1                                
+0     0000bb3c  pid_kD_x1                                
+0     0000bb3e  pid_kP_y1                                
+0     0000bb40  pid_kD_y1                                
+0     0000bb42  pid_kP_x2                                
+0     0000bb44  pid_kD_x2                                
+0     0000bb46  pid_kP_y2                                
+0     0000bb48  pid_kD_y2                                
+0     0000bb4a  pid_kP_z_step_1                          
+0     0000bb4c  pid_kD_z_step_1                          
+0     0000bb4e  pid_kP_z_step_2                          
+0     0000bb50  pid_kD_z_step_2                          
+0     0000bb52  pid_z_step_cnt                           
+0     0000bb54  pid_kP_z                                 
+0     0000bb56  pid_kD_z                                 
+0     0000bb58  pid_kI_z                                 
+0     0000bb5a  pid_f_c_z                                
+0     0000bb5c  disp_x1_offset                           
+0     0000bb5e  disp_y1_offset                           
+0     0000bb60  disp_x2_offset                           
+0     0000bb62  disp_y2_offset                           
+0     0000bb64  disp_z1_offset                           
+0     0000bb66  disp_z2_offset                           
+0     0000bb68  disp_x1_offset_shadow                    
+0     0000bb6a  disp_y1_offset_shadow                    
+0     0000bb6c  disp_x2_offset_shadow                    
+0     0000bb6e  disp_y2_offset_shadow                    
+0     0000bb70  disp_z1_offset_shadow                    
+0     0000bb72  disp_z2_offset_shadow                    
+0     0000bb74  i2c_a_voltage                            
+0     0000bb76  test_ipm_d                               
+0     0000bb78  theta_x1_deg                             
+0     0000bb7a  theta_y1_deg                             
+0     0000bb7c  theta_x2_deg                             
+0     0000bb7e  theta_y2_deg                             
+0     0000bb80  A_theta_inv_x1y1                         
+0     0000bb82  A_theta_inv_x2y2                         
+0     0000bb84  test_epwm_cnt                            
+0     0000bb86  pwm_cnt                                  
+0     0000bb88  epwm_cnt_test0                           
+0     0000bb8a  epwm_cnt_test1                           
+0     0000bb8c  epwm_cnt_error                           
+0     0000bb8e  inj_x1_enable                            
+0     0000bb90  inj_y1_enable                            
+0     0000bb92  inj_x2_enable                            
+0     0000bb94  inj_y2_enable                            
+0     0000bb96  inj_z_enable                             
+0     0000bb98  inj_c_fre                                
+0     0000bb9a  max_enet_time                            
+0     0000bb9c  TILE1_epwm_spiHLCInstr                   
+0     0000bbbc  _lock                                    
+0     0000bbbe  _unlock                                  
+0     0000bc00  auto_centering_controller                
+0     0000bc52  enet_pack_cnt                            
+0     0000bc53  enet_over_time_cnt                       
+0     0000bc54  enet_rx_msg_id                           
+0     0000bc55  enet_rx_this_msg_id                      
+0     0000bc56  enet_down_sample_cnt                     
+0     0000bc57  cm_wait_cnt                              
+0     0000bc58  last_enet_pack_cnt                       
+0     0000bc59  enet_tx_offset                           
+0     0000bc5a  enet_tx_buffer_0                         
+0     0000bc5c  enet_tx_buffer_1                         
+0     0000bc5e  lazy_enet_tx_buffer                      
+0     0000bc60  enet_no                                  
+0     0000bc62  enet_rx_buffer                           
+0     0000bc64  cm_send_state                            
+0     0000bc66  cm_init_state                            
+0     0000bc68  current_enet_tx_buffer                   
+0     0000bc6a  cpu_enet_checksum                        
+0     0000bc6c  cpu_local_enet_checksum                  
+0     0000bc6e  cm_send_test_step                        
+0     0000bc70  enet_local_ip                            
+0     0000bc72  enet_remote_ip                           
+0     0000bc74  enet_remote_port                         
+0     0000bc76  enet_local_port                          
+0     0000bc78  TILE_epwm_onlyHLCInstr                   
+0     0000bc98  __TI_enable_exit_profile_output          
+0     0000bc9a  __TI_cleanup_ptr                         
+0     0000bc9c  __TI_dtors_ptr                           
+0     0000d000  INT_myEPWM1_ISR                          
+0     0000e09c  EPWM_init                                
+0     0000ed6b  SYSCTL_init                              
+0     0000f528  main                                     
+0     0000fb61  PinMux_init                              
+0     0000fde0  enet_decode_rx_and_send_value            
+0     00010004  MEMCFG_init                              
+0     000101bd  auto_centering                           
+0     00010369  SysCtl_setClock                          
+0     000104a4  SysCtl_isPLLValid                        
+0     000105bc  SysCtl_setAuxClock                       
+0     000106d4  initTILE1_epwm_spi                       
+0     000107cc  initTILE_epwm_only                       
+0     0001098d  DCC_verifyClockFrequency                 
+0     00010a58  MemCfg_setProtection                     
+0     00010b01  mram_check                               
+0     00010ba5  MemCfg_getInitStatus                     
+0     00010c37  init_ADRC                                
+0     00010cc2  __c28xabi_divf                           
+0     00010d4a  Device_init                              
+0     00010dc8  MemCfg_initSections                      
+0     00010eba  enet_init_io                             
+0     00011084  myCLB2_init                              
+0     000110ed  init_PID_controller                      
+0     00011154  switch_ADC_IO_to_CPU1                    
+0     000111bb  myCLA0_init                              
+0     00011221  I2C_initController                       
+0     00011285  switch_ADC_IO_to_CPU1_CLA1               
+0     000112e8  SysCtl_getAuxClock                       
+0     00011349  dump_u32_into_buffer                     
+0     000113aa  mram_read_32bit                          
+0     0001140b  SysCtl_getClock                          
+0     0001146b  SysCtl_selectOscSourceAuxPLL             
+0     000114c9  SPI_setConfig                            
+0     00011525  CLB_configCounterLoadMatch               
+0     000115d3  GPIO_setPadConfig                        
+0     00011674  myCLB1_init                              
+0     000116c0  myCLB3_init                              
+0     0001170c  myCLB4_init                              
+0     00011884  init_PI_controller                       
+0     00011917  SysCtl_selectOscSource                   
+0     0001195e  set_bias_voltage                         
+0     00011a31  SCI_clearInterruptStatus                 
+0     00011a76  remote_i2c_init                          
+0     00011bcb  write_and_check_cm2249                   
+0     00011c0e  init_center_controller_current           
+0     00011c8f  SysCtl_selectXTAL                        
+0     00011d0d  SCI_setConfig                            
+0     00011d4b  myCLB5_init                              
+0     00011d89  myCLB6_init                              
+0     00011dc7  myCLB7_init                              
+0     00011e05  myCLB8_init                              
+0     00011e43  Interrupt_initModule                     
+0     00011f30  dump_f32_into_buffer                     
+0     00011f6a  GPIO_init                                
+0     00011fa3  MemCfg_setLSRAMControllerSel             
+0     00011fdc  XBAR_setOutputMuxConfig                  
+0     00012014  next_global_sin_gen                      
+0     0001204c  GPIO_setControllerCore                   
+0     00012083  GPIO_setPinConfig                        
+0     000120ba  GPIO_setQualificationMode                
+0     000120f1  Interrupt_enable                         
+0     00012128  SCI_RS232_init                           
+0     00012195  SysCtl_configureType                     
+0     000121cb  enet_init                                
+0     000121ff  DAC_SPI_init                             
+0     00012232  MRAM_SPI_init                            
+0     00012265  GPIO_setDirectionMode                    
+0     00012296  XBAR_setEPWMMuxConfig                    
+0     000122c5  init_center_controller_displacement      
+0     00012350  RUNTIME_TIMER_init                       
+0     0001237e  __TI_decompress_lzss                     
+0     000123ac  reserved_SPI_init                        
+0     0001245b  __TI_auto_init_nobinit_nopinit           
+0     00012503  C$$EXIT                                  
+0     00012503  abort                                    
+0     00012505  exit                                     
+0     000125a4  CLA_setTriggerSource                     
+0     000125ca  MemCfg_setGSRAMControllerSel             
+0     00012615  SysCtl_selectXTALSingleEnded             
+0     0001263a  init_clb_clk_200M                        
+0     00012737  myCPUTIMER0_init                         
+0     00012829  myCPUTIMER1_init                         
+0     0001284b  Board_init                               
+0     0001286c  Device_initGPIO                          
+0     00012a02  Device_verifyXTAL                        
+0     00012a3e  Interrupt_initVectorTable                
+0     00012a5c  set_global_sin_gen                       
+0     00012ad1  myOUTPUTXBAR_DAC_SPI_STE_remap_init      
+0     00012aee  memcpy                                   
+0     00012bb3  set_ADC_DBIO_DIRECTION                   
+0     00012eb6  SysCtl_getLowSpeedClock                  
+0     00012ed0  reset_full_cm2249                        
+0     00012eea  ADC_CONVST_init                          
+0     00012f03  ADC_CS0_init                             
+0     00012f1c  ADC_CS1_init                             
+0     00012f35  ADC_CS2_init                             
+0     00012f4e  ADC_CS3_init                             
+0     00012f67  ADC_RD_init                              
+0     00012f80  ADC_RESET_init                           
+0     00012f99  ADC_WR_init                              
+0     00012fcb  DAC_CLR_init                             
+0     00012fe4  EPWM_16A_TEST_init                       
+0     00012ffd  EPWM_16B_TEST_init                       
+0     0001302f  _c_int00                                 
+0     00013168  __c28xabi_andll                          
+0     00013170  __c28xabi_orll                           
+0     00013178  __c28xabi_xorll                          
+0     0001324f  enet_start_cm                            
+0     00013300  EPWM_setEmulationMode                    
+0     00013316  Interrupt_defaultHandler                 
+0     00013358  SysCtl_setSemOwner                       
+0     000134a9  ADC_BUSY_OD_init                         
+0     000134bd  ADC_DB0_init                             
+0     000134d1  ADC_DB10_init                            
+0     000134e5  ADC_DB11_init                            
+0     000134f9  ADC_DB12_init                            
+0     0001350d  ADC_DB13_init                            
+0     00013521  ADC_DB14_init                            
+0     00013535  ADC_DB15_init                            
+0     00013549  ADC_DB1_init                             
+0     0001355d  ADC_DB2_init                             
+0     00013571  ADC_DB3_init                             
+0     00013585  ADC_DB4_init                             
+0     00013599  ADC_DB5_init                             
+0     000135ad  ADC_DB6_init                             
+0     000135c1  ADC_DB7_init                             
+0     000135d5  ADC_DB8_init                             
+0     000135e9  ADC_DB9_init                             
+0     0001378c  CPUTimer_setEmulationMode                
+0     0001379f  Device_enableUnbondedGPIOPullupsFor176Pin
+0     00013903  CLB_init                                 
+0     00013925  Device_enableUnbondedGPIOPullups         
+0     00013936  EPWMXBAR_init                            
+0     00013ad1  INTERRUPT_init                           
+0     00013b05  __TI_zero_init_nomemset                  
+0     00013b1e  myEPWMXBAR3_init                         
+0     00013b2a  myEPWMXBAR4_init                         
+0     00013b36  myEPWMXBAR7_init                         
+0     00013b42  _args_main                               
+0     00013b6f  myEPWMXBAR2_init                         
+0     00013b7a  myEPWMXBAR5_init                         
+0     00013b85  myEPWMXBAR6_init                         
+0     00013b90  Interrupt_illegalOperationHandler        
+0     00013b9a  Interrupt_nmiHandler                     
+0     00013ba4  SYNC_init                                
+0     00013bae  myEPWMXBAR0_init                         
+0     00013bb8  myEPWMXBAR1_init                         
+0     00013c01  _register_unlock                         
+0     00013c05  _register_lock                           
+0     00013c09  _nop                                     
+0     00013c0a  __TI_decompress_none                     
+0     00013c3a  CPUTIMER_init                            
+0     00013c41  SPI_init                                 
+0     00013c56  __error__                                
+0     00013c5d  reset_auto_centering_axis                
+0     00013c6a  get_auto_centering_axis                  
+0     00013c76  enet_init_clk                            
+0     00013c7b  CLA_init                                 
+0     00013c7e  CMD_init                                 
+0     00013c81  I2C_init                                 
+0     00013c84  OUTPUTXBAR_init                          
+0     00013c87  SCI_init                                 
+0     00013c8a  get_runtime_countdown_ms                 
+0     00013c8d  _system_pre_init                         
+0     00013c8f  CMD0_init                                
+0     00013c90  _system_post_cinit                       
+0     00038000  cm_to_cpu1_mem                           
+0     00039000  cpu1_to_cm_mem                           
+abs   000003f8  __TI_STACK_SIZE                          
+abs   ffffffff  __TI_pprof_out_hndl                      
+abs   ffffffff  __TI_prof_data_size                      
+abs   ffffffff  __TI_prof_data_start                     
+n/a   UNDEFED   __c_args__                               
+
+[389 symbols]

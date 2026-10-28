@@ -1,0 +1,750 @@
+digraph {
+    graph [fontname = "helvetica"];
+    node  [fontname = "helvetica"];
+    edge  [fontname = "helvetica"];
+    graph [mclimit=50 nodesep=0.5 rankdir=LR ranksep=1.25]
+                   
+    EPWMXBAR [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwmxbar_title' ROWSPAN='9'><br/><br/>  EPWM XBAR<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='trip4'>TRIP4</TD></TR>
+                       <TR><TD PORT='trip5'>TRIP5</TD></TR>
+                       <TR><TD PORT='trip7'>TRIP7</TD></TR>
+                       <TR><TD PORT='trip8'>TRIP8</TD></TR>
+                       <TR><TD PORT='trip9'>TRIP9</TD></TR>
+                       <TR><TD PORT='trip10'>TRIP10</TD></TR>
+                       <TR><TD PORT='trip11'>TRIP11</TD></TR>
+                       <TR><TD PORT='trip12'>TRIP12</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+       
+    subgraph cluster_epwm13 {
+        label = "EPWM13 = myEPWM13";
+        color=red;
+        
+        
+        epwm13_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm13_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm13_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm13_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm13_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm13_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm13_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm13_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm13_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm13_dcbh'>DCBH</TD>                                 <TD PORT='epwm13_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm13_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm13_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm13_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm13_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm13_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm13_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm13_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm13_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm13_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm13_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm13_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm13_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm13_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm13_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm13_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm13_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm13_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm13_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm13_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm13_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm13_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm13_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm13_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm13_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm13_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm13_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm13_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm13_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm13_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm13_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm13_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm13_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: false<br align="left" />Register Interrupt Handler: false<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_DISABLED<br align="left" />Interrupt Event Count: 0<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm13_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm13_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm13_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm13_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm13_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm13_TB; epwm13_CC};
+        {rank=same epwm13_TZ; epwm13_DC};
+        {rank=same epwm13_DB; epwm13_ET};
+    }
+
+    epwm13_TB:s -> epwm13_CC:n [label="TBCTR"];
+    epwm13_DC:n -> epwm13_TZ:epwm13_tz_dcforce:s;
+
+
+    epwm13_TB:epwm13_tb_prd:e -> epwm13_AQ:epwm13_aq_prd:w;
+    epwm13_TB:epwm13_tb_zero:e -> epwm13_AQ:epwm13_aq_zero:w;
+    epwm13_TB:epwm13_tb_dir:e -> epwm13_AQ:epwm13_aq_dir:w;
+    epwm13_CC:epwm13_cc_cmpa:e -> epwm13_AQ:epwm13_aq_cmpa:w;
+    epwm13_CC:epwm13_cc_cmpb:e -> epwm13_AQ:epwm13_aq_cmpb:w;
+
+    epwm13_AQ:epwm13_aq_epwma:e -> epwm13_DB:epwm13_db_epwma_in:w
+    epwm13_DB:epwm13_db_epwma_out:e -> epwm13_PC:epwm13_pc_epwma_in:w
+    epwm13_PC:epwm13_pc_epwma_out:e -> epwm13_TZ:epwm13_tz_epwma_in:w
+
+    
+    epwm13_AQ:epwm13_aq_epwmb:e -> epwm13_DB:epwm13_db_epwmb_in:w
+    epwm13_DB:epwm13_db_epwmb_out:e -> epwm13_PC:epwm13_pc_epwmb_in:w
+    epwm13_PC:epwm13_pc_epwmb_out:e -> epwm13_TZ:epwm13_tz_epwmb_in:w
+
+
+ 	epwm13_TB:epwm13_syncout -> SYNCOUT_EPWM13
+
+    epwm13_TZ:epwm13_tz_epwma_out:e -> GPIO24
+    epwm13_TZ:epwm13_tz_epwmb_out:e -> GPIO25
+       
+    subgraph cluster_epwm14 {
+        label = "EPWM14 = myEPWM14";
+        color=red;
+        
+        
+        epwm14_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm14_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm14_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm14_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm14_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm14_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm14_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm14_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm14_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm14_dcbh'>DCBH</TD>                                 <TD PORT='epwm14_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm14_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm14_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm14_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm14_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm14_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm14_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm14_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm14_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm14_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm14_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm14_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm14_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm14_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm14_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm14_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm14_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm14_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm14_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm14_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm14_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm14_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm14_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm14_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm14_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm14_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm14_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm14_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm14_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm14_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm14_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm14_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm14_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: false<br align="left" />Register Interrupt Handler: false<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_DISABLED<br align="left" />Interrupt Event Count: 0<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm14_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm14_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm14_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm14_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm14_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm14_TB; epwm14_CC};
+        {rank=same epwm14_TZ; epwm14_DC};
+        {rank=same epwm14_DB; epwm14_ET};
+    }
+
+    epwm14_TB:s -> epwm14_CC:n [label="TBCTR"];
+    epwm14_DC:n -> epwm14_TZ:epwm14_tz_dcforce:s;
+
+
+    epwm14_TB:epwm14_tb_prd:e -> epwm14_AQ:epwm14_aq_prd:w;
+    epwm14_TB:epwm14_tb_zero:e -> epwm14_AQ:epwm14_aq_zero:w;
+    epwm14_TB:epwm14_tb_dir:e -> epwm14_AQ:epwm14_aq_dir:w;
+    epwm14_CC:epwm14_cc_cmpa:e -> epwm14_AQ:epwm14_aq_cmpa:w;
+    epwm14_CC:epwm14_cc_cmpb:e -> epwm14_AQ:epwm14_aq_cmpb:w;
+
+    epwm14_AQ:epwm14_aq_epwma:e -> epwm14_DB:epwm14_db_epwma_in:w
+    epwm14_DB:epwm14_db_epwma_out:e -> epwm14_PC:epwm14_pc_epwma_in:w
+    epwm14_PC:epwm14_pc_epwma_out:e -> epwm14_TZ:epwm14_tz_epwma_in:w
+
+    
+    epwm14_AQ:epwm14_aq_epwmb:e -> epwm14_DB:epwm14_db_epwmb_in:w
+    epwm14_DB:epwm14_db_epwmb_out:e -> epwm14_PC:epwm14_pc_epwmb_in:w
+    epwm14_PC:epwm14_pc_epwmb_out:e -> epwm14_TZ:epwm14_tz_epwmb_in:w
+
+
+ 	epwm14_TB:epwm14_syncout -> SYNCOUT_EPWM14
+
+    epwm14_TZ:epwm14_tz_epwma_out:e -> GPIO26
+    epwm14_TZ:epwm14_tz_epwmb_out:e -> GPIO27
+       
+    subgraph cluster_epwm15 {
+        label = "EPWM15 = myEPWM15";
+        color=red;
+        
+        
+        epwm15_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm15_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm15_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm15_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm15_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm15_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm15_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm15_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm15_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm15_dcbh'>DCBH</TD>                                 <TD PORT='epwm15_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm15_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm15_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm15_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm15_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm15_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm15_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm15_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm15_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm15_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm15_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm15_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm15_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm15_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm15_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm15_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm15_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm15_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm15_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm15_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm15_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm15_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm15_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm15_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm15_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm15_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm15_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm15_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm15_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm15_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm15_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm15_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm15_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: false<br align="left" />Register Interrupt Handler: false<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_DISABLED<br align="left" />Interrupt Event Count: 0<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm15_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm15_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm15_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm15_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm15_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm15_TB; epwm15_CC};
+        {rank=same epwm15_TZ; epwm15_DC};
+        {rank=same epwm15_DB; epwm15_ET};
+    }
+
+    epwm15_TB:s -> epwm15_CC:n [label="TBCTR"];
+    epwm15_DC:n -> epwm15_TZ:epwm15_tz_dcforce:s;
+
+
+    epwm15_TB:epwm15_tb_prd:e -> epwm15_AQ:epwm15_aq_prd:w;
+    epwm15_TB:epwm15_tb_zero:e -> epwm15_AQ:epwm15_aq_zero:w;
+    epwm15_TB:epwm15_tb_dir:e -> epwm15_AQ:epwm15_aq_dir:w;
+    epwm15_CC:epwm15_cc_cmpa:e -> epwm15_AQ:epwm15_aq_cmpa:w;
+    epwm15_CC:epwm15_cc_cmpb:e -> epwm15_AQ:epwm15_aq_cmpb:w;
+
+    epwm15_AQ:epwm15_aq_epwma:e -> epwm15_DB:epwm15_db_epwma_in:w
+    epwm15_DB:epwm15_db_epwma_out:e -> epwm15_PC:epwm15_pc_epwma_in:w
+    epwm15_PC:epwm15_pc_epwma_out:e -> epwm15_TZ:epwm15_tz_epwma_in:w
+
+    
+    epwm15_AQ:epwm15_aq_epwmb:e -> epwm15_DB:epwm15_db_epwmb_in:w
+    epwm15_DB:epwm15_db_epwmb_out:e -> epwm15_PC:epwm15_pc_epwmb_in:w
+    epwm15_PC:epwm15_pc_epwmb_out:e -> epwm15_TZ:epwm15_tz_epwmb_in:w
+
+
+ 	epwm15_TB:epwm15_syncout -> SYNCOUT_EPWM15
+
+    epwm15_TZ:epwm15_tz_epwma_out:e -> GPIO28
+    epwm15_TZ:epwm15_tz_epwmb_out:e -> GPIO29
+       
+    subgraph cluster_epwm16 {
+        label = "EPWM16 = myEPWM16";
+        color=red;
+        
+        
+        epwm16_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm16_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm16_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm16_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm16_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm16_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm16_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm16_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm16_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm16_dcbh'>DCBH</TD>                                 <TD PORT='epwm16_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm16_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm16_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm16_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm16_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm16_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm16_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm16_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm16_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm16_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm16_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm16_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm16_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm16_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm16_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm16_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm16_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm16_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm16_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm16_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm16_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm16_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm16_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm16_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm16_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm16_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm16_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm16_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm16_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm16_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm16_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm16_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm16_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: false<br align="left" />Register Interrupt Handler: false<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_DISABLED<br align="left" />Interrupt Event Count: 0<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm16_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm16_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm16_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm16_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm16_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm16_TB; epwm16_CC};
+        {rank=same epwm16_TZ; epwm16_DC};
+        {rank=same epwm16_DB; epwm16_ET};
+    }
+
+    epwm16_TB:s -> epwm16_CC:n [label="TBCTR"];
+    epwm16_DC:n -> epwm16_TZ:epwm16_tz_dcforce:s;
+
+
+    epwm16_TB:epwm16_tb_prd:e -> epwm16_AQ:epwm16_aq_prd:w;
+    epwm16_TB:epwm16_tb_zero:e -> epwm16_AQ:epwm16_aq_zero:w;
+    epwm16_TB:epwm16_tb_dir:e -> epwm16_AQ:epwm16_aq_dir:w;
+    epwm16_CC:epwm16_cc_cmpa:e -> epwm16_AQ:epwm16_aq_cmpa:w;
+    epwm16_CC:epwm16_cc_cmpb:e -> epwm16_AQ:epwm16_aq_cmpb:w;
+
+    epwm16_AQ:epwm16_aq_epwma:e -> epwm16_DB:epwm16_db_epwma_in:w
+    epwm16_DB:epwm16_db_epwma_out:e -> epwm16_PC:epwm16_pc_epwma_in:w
+    epwm16_PC:epwm16_pc_epwma_out:e -> epwm16_TZ:epwm16_tz_epwma_in:w
+
+    
+    epwm16_AQ:epwm16_aq_epwmb:e -> epwm16_DB:epwm16_db_epwmb_in:w
+    epwm16_DB:epwm16_db_epwmb_out:e -> epwm16_PC:epwm16_pc_epwmb_in:w
+    epwm16_PC:epwm16_pc_epwmb_out:e -> epwm16_TZ:epwm16_tz_epwmb_in:w
+
+
+ 	epwm16_TB:epwm16_syncout -> SYNCOUT_EPWM16
+
+    epwm16_TZ:epwm16_tz_epwma_out:e -> GPIO30
+    epwm16_TZ:epwm16_tz_epwmb_out:e -> GPIO31
+       
+    subgraph cluster_epwm11 {
+        label = "EPWM11 = myEPWM11";
+        color=red;
+        
+        
+        epwm11_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm11_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm11_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm11_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm11_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm11_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm11_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm11_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm11_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm11_dcbh'>DCBH</TD>                                 <TD PORT='epwm11_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm11_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm11_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm11_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm11_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm11_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm11_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm11_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm11_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm11_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm11_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm11_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm11_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm11_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm11_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm11_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm11_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm11_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm11_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm11_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm11_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm11_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm11_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm11_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm11_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm11_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm11_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm11_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm11_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm11_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm11_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm11_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm11_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: true<br align="left" />Register Interrupt Handler: true<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_ZERO<br align="left" />Interrupt Event Count: 1<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm11_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm11_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm11_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm11_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm11_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm11_TB; epwm11_CC};
+        {rank=same epwm11_TZ; epwm11_DC};
+        {rank=same epwm11_DB; epwm11_ET};
+    }
+
+    epwm11_TB:s -> epwm11_CC:n [label="TBCTR"];
+    epwm11_DC:n -> epwm11_TZ:epwm11_tz_dcforce:s;
+
+
+    epwm11_TB:epwm11_tb_prd:e -> epwm11_AQ:epwm11_aq_prd:w;
+    epwm11_TB:epwm11_tb_zero:e -> epwm11_AQ:epwm11_aq_zero:w;
+    epwm11_TB:epwm11_tb_dir:e -> epwm11_AQ:epwm11_aq_dir:w;
+    epwm11_CC:epwm11_cc_cmpa:e -> epwm11_AQ:epwm11_aq_cmpa:w;
+    epwm11_CC:epwm11_cc_cmpb:e -> epwm11_AQ:epwm11_aq_cmpb:w;
+
+    epwm11_AQ:epwm11_aq_epwma:e -> epwm11_DB:epwm11_db_epwma_in:w
+    epwm11_DB:epwm11_db_epwma_out:e -> epwm11_PC:epwm11_pc_epwma_in:w
+    epwm11_PC:epwm11_pc_epwma_out:e -> epwm11_TZ:epwm11_tz_epwma_in:w
+
+    
+    epwm11_AQ:epwm11_aq_epwmb:e -> epwm11_DB:epwm11_db_epwmb_in:w
+    epwm11_DB:epwm11_db_epwmb_out:e -> epwm11_PC:epwm11_pc_epwmb_in:w
+    epwm11_PC:epwm11_pc_epwmb_out:e -> epwm11_TZ:epwm11_tz_epwmb_in:w
+
+
+ 	epwm11_TB:epwm11_syncout -> SYNCOUT_EPWM11
+
+    epwm11_TZ:epwm11_tz_epwma_out:e -> GPIO20
+    epwm11_TZ:epwm11_tz_epwmb_out:e -> GPIO21
+       
+    subgraph cluster_epwm12 {
+        label = "EPWM12 = myEPWM12";
+        color=red;
+        
+        
+        epwm12_TB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                        <TR><TD PORT='' COLSPAN='3'><br/><br/>  Time Base <br/><br/><br/></TD></TR>
+                        <TR><TD PORT='epwm12_syncin'>SYNCIN</TD><TD ROWSPAN='3'>Emulation Mode: EPWM_EMULATION_FREE_RUN<br align="left" />Time Base Clock Divider: EPWM_CLOCK_DIVIDER_1<br align="left" />High Speed Clock Divider: EPWM_HSCLOCK_DIVIDER_1<br align="left" />Time Base Period Load Mode: EPWM_PERIOD_SHADOW_LOAD<br align="left" />Time Base Period Load Event: EPWM_SHADOW_LOAD_MODE_COUNTER_ZERO<br align="left" />Time Base Period: 10000<br align="left" />Time Base Period Link: EPWM_LINK_WITH_DISABLE<br align="left" />Enable Time Base Period Global Load: false<br align="left" />Initial Counter Value: 0<br align="left" />Counter Mode: EPWM_COUNTER_MODE_UP<br align="left" />Counter Mode After Sync: EPWM_COUNT_MODE_DOWN_AFTER_SYNC<br align="left" />Enable Phase Shift Load: true<br align="left" />Phase Shift Value: 0<br align="left" />Force a Sync Pulse: false<br align="left" />Sync In Pulse Source: EPWM_SYNC_IN_PULSE_SRC_SYNCOUT_EPWM1<br align="left" />Sync Out Pulse: <br align="left" />One-Shot Sync Out Trigger: EPWM_OSHT_SYNC_OUT_TRIG_SYNC<br align="left" />EPWMxSYNCPER Source Select: HRPWM_PWMSYNC_SOURCE_PERIOD<br align="left" /></TD><TD PORT='epwm12_tb_prd'>CTR==PRD</TD></TR>
+                        <TR><TD PORT='epwm12_syncout'>SYNCOUT</TD><TD COL='3' PORT='epwm12_tb_zero'>CTR==ZRO</TD></TR>
+                        <TR><TD PORT=''>Digital Compare sync</TD><TD COL='3' PORT='epwm12_tb_dir'>CTR_DIR</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+        
+        epwm12_DC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_dc_title' COLSPAN='3'><br/><br/>  EPWM Digital Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_dcah'>DCAH</TD><TD ROWSPAN='12'>Digital Compare A High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A High): <br align="left" />Digital Compare A Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare A Low): <br align="left" />Condition For Digital Compare output 1 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 A: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCAEVT1): false<br align="left" />Generate SYNCOUT (DCAEVT1): false<br align="left" />Synch Mode (DCAEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCAEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCAEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCAEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCAEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare B High: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B High): <br align="left" />Digital Compare B Low: EPWM_DC_TRIP_TRIPIN1<br align="left" />Combination Input Sources (Digital Compare B Low): <br align="left" />Condition For Digital Compare output 1 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Condition For Digital Compare output 2 B: EPWM_TZ_EVENT_DC_DISABLED<br align="left" />Generate ADC SOC (DCBEVT1): false<br align="left" />Generate SYNCOUT (DCBEVT1): false<br align="left" />Synch Mode (DCBEVT1): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT1): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT1): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT1): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Synch Mode (DCBEVT2): EPWM_DC_EVENT_INPUT_SYNCED<br align="left" />Signal Source (DCBEVT2): EPWM_DC_EVENT_SOURCE_ORIG_SIGNAL<br align="left" />CBC Latch Mode (DCBEVT2): EPWM_DC_CBC_LATCH_DISABLED<br align="left" />CBC Latch Clear Event (DCBEVT2): EPWM_DC_CBC_LATCH_CLR_CNTR_ZERO<br align="left" />Digital Compare Filter Input (DCEVTFILT event source): EPWM_DC_WINDOW_SOURCE_DCAEVT1<br align="left" />Use Blanking Window: false<br align="left" />Blanking Window Start Event: EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />Blanking Window Offset from the Start Event: 0<br align="left" />Blanking Window Length: 0<br align="left" />Invert Blanking Window: false<br align="left" />Use DC Counter Capture: false<br align="left" />Enable DC Counter Capture Shadow Mode: false<br align="left" />DC Counter Capture Re-Enable Event\Shadow Load Event (Blanking Window Start Event): EPWM_DC_WINDOW_START_TBCTR_PERIOD<br align="left" />DC Counter Capture Independent Pulse Selection: false<br align="left" />Use Edge Filter: false<br align="left" />Edge Filter Mode: EPWM_DC_EDGEFILT_MODE_RISING<br align="left" />Edge Filter Edge Count: EPWM_DC_EDGEFILT_EDGECNT_0<br align="left" />Enable Edge Filter Reset/Enable Valley Capture: false<br align="left" />Edge Filter Counter Reset/Valley Capture Signal Source: EPWM_VALLEY_TRIGGER_EVENT_SOFTWARE<br align="left" />Start Valley Capture Logic: false<br align="left" />Start Valley Capture: 0<br align="left" />Stop Valley Capture: 0<br align="left" />Select the delayed output (by HWDELVAL) of the Edge Filter: false<br align="left" />SWVDELVAL (software valley delay value): 0<br align="left" />Valley Delay Divider: EPWM_VALLEY_DELAY_MODE_SW_DELAY<br align="left" /></TD><TD COL='3' PORT='epwm12_dcaevt1frc'>DCAEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm12_dcal'>DCAL</TD>                                 <TD COL='3' PORT=''>DCAEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCAEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCAEVT1.soc</TD></TR>
+                       <TR><TD PORT='epwm12_dcbh'>DCBH</TD>                                 <TD PORT='epwm12_dcbevt1frc'>DCBEVT1.force</TD></TR>
+                       <TR><TD PORT='epwm12_dcbl'>DCBL</TD>                                 <TD PORT=''>DCBEVT2.force</TD></TR>
+                       <TR><TD ROWSPAN='4'></TD>                                                        <TD COL='3' PORT=''>DCBEVT1.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT2.sync</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.inter</TD></TR>
+                       <TR>                                                                             <TD COL='3' PORT=''>DCBEVT1.soc</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+        
+
+        epwm12_CC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_cc_title' COLSPAN='3'><br/><br/>  EPWM Counter Compare<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='' COLSPAN='2' ROWSPAN='4'>Counter Compare A (CMPA): 0<br align="left" />Enable Counter Compare A (CMPA) Global Load: false<br align="left" />Enable Shadow Counter Compare A (CMPA): true<br align="left" />Counter Compare A Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare A (CMPA) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare B (CMPB): 10000<br align="left" />Enable Counter Compare B (CMPB) Global Load: false<br align="left" />Enable Shadow Counter Compare B (CMPB): true<br align="left" />Counter Compare B Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare B (CMPB) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare C (CMPC): 0<br align="left" />Enable Counter Compare C (CMPC) Global Load: false<br align="left" />Enable Shadow Counter Compare C (CMPC): true<br align="left" />Counter Compare C Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare C (CMPC) Link: EPWM_LINK_WITH_DISABLE<br align="left" />Counter Compare D (CMPD): 0<br align="left" />Enable Counter Compare D (CMPD) Global Load: false<br align="left" />Enable Shadow Counter Compare D (CMPD): true<br align="left" />Counter Compare D Shadow Load Event: EPWM_COMP_LOAD_ON_CNTR_ZERO<br align="left" />Counter Compare D (CMPD) Link: EPWM_LINK_WITH_DISABLE<br align="left" /></TD><TD COL='3' PORT='epwm12_cc_cmpa'>CTR == CMPA</TD></TR>
+                       <TR><TD COL='3' PORT='epwm12_cc_cmpb'>CTR == CMPB</TD></TR>
+                       <TR><TD COL='3' PORT='epwm12_cc_cmpc'>CTR == CMPC</TD></TR>
+                       <TR><TD COL='3' PORT='epwm12_cc_cmpd'>CTR == CMPD</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm12_AQ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_aq_title' COLSPAN='3'><br/><br/>  EPWM Action Qualifier<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_aq_prd'>PRD</TD><TD PORT='' ROWSPAN='7'>Enable Continuous SW Force Global Load: false<br align="left" />Continuous SW Force Shadow Mode: EPWM_AQ_SW_SH_LOAD_ON_CNTR_ZERO<br align="left" />T1 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />T2 Trigger Source: EPWM_AQ_TRIGGER_EVENT_TRIG_DCA_1<br align="left" />ePWMxA Global Load Enable: false<br align="left" />ePWMxA Shadow Mode Enable: true<br align="left" />ePWMxA Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxA One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxA  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_HIGH<br align="left" />ePWMxA  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_LOW<br align="left" />ePWMxA  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxA  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Global Load Enable: false<br align="left" />ePWMxB Shadow Mode Enable: false<br align="left" />ePWMxB Shadow Load Event: EPWM_AQ_LOAD_ON_CNTR_ZERO<br align="left" />ePWMxB One-Time SW Force Action: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB Continuous SW Force Action: EPWM_AQ_SW_DISABLED<br align="left" />ePWMxB  Time base counter equals zero: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter equals period: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPA: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter up equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  Time base counter down equals COMPB: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T1 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count up: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" />ePWMxB  T2 event on count down: EPWM_AQ_OUTPUT_NO_CHANGE<br align="left" /></TD><TD COL='3' PORT='epwm12_aq_epwma'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm12_aq_zero'>ZERO</TD>                                    <TD COL='3' PORT='epwm12_aq_epwmb'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm12_aq_dir'>DIR</TD>                                    </TR>
+                       <TR><TD PORT='epwm12_aq_t1'>T1</TD>                                    </TR>
+                       <TR><TD PORT='epwm12_aq_t2'>T2</TD>                                    </TR>
+                       <TR><TD PORT='epwm12_aq_cmpa'>CMPA</TD>                                    </TR>
+                       <TR><TD PORT='epwm12_aq_cmpb'>CMPB</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm12_DB [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_db_title' COLSPAN='3'><br/><br/>  EPWM Deadband<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_db_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Active High: undefined<br align="left" />Active Low: undefined<br align="left" />Active High Complementary: undefined<br align="left" />Active Low Complementary: undefined<br align="left" />Dual Edge Delay Mode: undefined<br align="left" />Rising Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Falling Edge Delay Input: EPWM_DB_INPUT_EPWMA<br align="left" />Rising Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_HIGH<br align="left" />Falling Edge Delay Polarity: EPWM_DB_POLARITY_ACTIVE_LOW<br align="left" />Enable Rising Edge Delay: true<br align="left" />RED Shadow Load Event: EPWM_RED_LOAD_ON_CNTR_ZERO<br align="left" />Enable RED Shadow Mode: true<br align="left" />Rising Edge Delay Value: 400<br align="left" />Enable Falling Edge Delay: true<br align="left" />FED Shadow Load Event: EPWM_FED_LOAD_ON_CNTR_ZERO<br align="left" />Enable FED Shadow Mode: true<br align="left" />Falling Edge Delay Value: 400<br align="left" />Swap Output for EPWMxA: false<br align="left" />Swap Output for EPWMxB: false<br align="left" />Enable Deadband Control Global Load: false<br align="left" />Deadband Control Shadow Load Event: EPWM_DB_LOAD_ON_CNTR_ZERO<br align="left" />Enable Deadband Control Shadow Mode: false<br align="left" />Enable RED Global Load: false<br align="left" />Enable FED Global Load: false<br align="left" />Dead Band Counter Clock Rate: EPWM_DB_COUNTER_CLOCK_FULL_CYCLE<br align="left" /></TD><TD COL='3' PORT='epwm12_db_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm12_db_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm12_db_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm12_PC [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_pc_title' COLSPAN='3'><br/><br/>  EPWM Chopper<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_pc_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='2'>Use Chopper: false<br align="left" />Chopper Duty Cycle: 0<br align="left" />Chopper Frequency: 0<br align="left" />Chopper First Pulse Width: 0<br align="left" /></TD><TD COL='3' PORT='epwm12_pc_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm12_pc_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm12_pc_epwmb_out'>EPWMB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm12_TZ [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_tz_title' COLSPAN='3'><br/><br/>  EPWM Trip-Zone<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_tz_epwma_in'>EPWMA IN</TD><TD PORT='' ROWSPAN='4'>Use Advanced EPWM Trip Zone Actions: false<br align="left" />TZA Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCAEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT1 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />DCBEVT2 Event: EPWM_TZ_ACTION_DISABLE<br align="left" />TZB_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZB_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />TZA_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCAEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT1_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_U Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />DCBEVT2_D Event (Adv): EPWM_TZ_ADV_ACTION_HIGH_Z<br align="left" />One-Shot Source: <br align="left" />CBC Source: <br align="left" />CBC Latch Clear Signal: EPWM_TZ_CBC_PULSE_CLR_CNTR_ZERO<br align="left" />TZ Interrupt Source (ORed): <br align="left" />Register Interrupt Handler: false<br align="left" /></TD><TD COL='3' PORT='epwm12_tz_epwma_out'>EPWMA</TD></TR>
+                       <TR><TD PORT='epwm12_tz_epwmb_in'>EPWMB IN</TD>                                    <TD COL='3' PORT='epwm12_tz_epwmb_out'>EPWMB</TD></TR>
+                       <TR><TD PORT='epwm12_tz_int'>TZINT</TD>                                    </TR>
+                       <TR><TD PORT='epwm12_tz_dcforce'>Digital Compare force</TD>                                    </TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        epwm12_ET [label= <<TABLE BORDER='0' CELLBORDER='1' CELLPADDING='3' CELLSPACING='0'>
+                       <TR><TD PORT='epwm12_et_title' COLSPAN='3'><br/><br/>  EPWM Event Trigger<br/><br/><br/></TD></TR>
+                       <TR><TD PORT='epwm12_et_tb'>Timebase Signals</TD><TD PORT='' ROWSPAN='3'>Enable EPWM Interrupt: false<br align="left" />Register Interrupt Handler: false<br align="left" />Interrupt Event Sources: EPWM_INT_TBCTR_DISABLED<br align="left" />Interrupt Event Count: 0<br align="left" />Interrupt Event Count Initial Value Load Enable: false<br align="left" />Interrupt Event Count Initial Value: 0<br align="left" />Force Interrupt Event Count Initial Value: false<br align="left" />SOCA Trigger Enable: false<br align="left" />SOCA Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCA Trigger Event Count: 0<br align="left" />SOCA Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCA Trigger Event Count Initial Value: 0<br align="left" />Force SOCA Trigger Event Count Initial Value: false<br align="left" />SOCB Trigger Enable: false<br align="left" />SOCB Trigger Source: EPWM_SOC_DCxEVT1<br align="left" />SOCB Trigger Event Count: 0<br align="left" />SOCB Trigger Event Count Initial Value Load Enable: false<br align="left" />SOCB Trigger Event Count Initial Value: 0<br align="left" />Force SOCB Trigger Event Count Initial Value: false<br align="left" /></TD><TD COL='3' PORT='epwm12_et_int'>INT</TD></TR>
+                       <TR><TD PORT='epwm12_et_cc'>Counter Compare Signals</TD>                                    <TD COL='3' PORT='epwm12_et_soca'>SOCA</TD></TR>
+                       <TR><TD PORT='epwm12_et_dc'>Digital Compare Signals</TD>                                    <TD COL='3' PORT='epwm12_et_socb'>SOCB</TD></TR>
+                       </TABLE>> 
+               color=black shape=plaintext fillcolor="#F0F0F0" style=filled]
+
+
+        {rank=same epwm12_TB; epwm12_CC};
+        {rank=same epwm12_TZ; epwm12_DC};
+        {rank=same epwm12_DB; epwm12_ET};
+    }
+
+    epwm12_TB:s -> epwm12_CC:n [label="TBCTR"];
+    epwm12_DC:n -> epwm12_TZ:epwm12_tz_dcforce:s;
+
+
+    epwm12_TB:epwm12_tb_prd:e -> epwm12_AQ:epwm12_aq_prd:w;
+    epwm12_TB:epwm12_tb_zero:e -> epwm12_AQ:epwm12_aq_zero:w;
+    epwm12_TB:epwm12_tb_dir:e -> epwm12_AQ:epwm12_aq_dir:w;
+    epwm12_CC:epwm12_cc_cmpa:e -> epwm12_AQ:epwm12_aq_cmpa:w;
+    epwm12_CC:epwm12_cc_cmpb:e -> epwm12_AQ:epwm12_aq_cmpb:w;
+
+    epwm12_AQ:epwm12_aq_epwma:e -> epwm12_DB:epwm12_db_epwma_in:w
+    epwm12_DB:epwm12_db_epwma_out:e -> epwm12_PC:epwm12_pc_epwma_in:w
+    epwm12_PC:epwm12_pc_epwma_out:e -> epwm12_TZ:epwm12_tz_epwma_in:w
+
+    
+    epwm12_AQ:epwm12_aq_epwmb:e -> epwm12_DB:epwm12_db_epwmb_in:w
+    epwm12_DB:epwm12_db_epwmb_out:e -> epwm12_PC:epwm12_pc_epwmb_in:w
+    epwm12_PC:epwm12_pc_epwmb_out:e -> epwm12_TZ:epwm12_tz_epwmb_in:w
+
+
+ 	epwm12_TB:epwm12_syncout -> SYNCOUT_EPWM12
+
+    epwm12_TZ:epwm12_tz_epwma_out:e -> GPIO22
+    epwm12_TZ:epwm12_tz_epwmb_out:e -> GPIO23
+ 
+ 	
+    SYNCOUT_EPWM1 -> epwm13_TB:epwm13_syncin
+    SYNCOUT_EPWM1 -> epwm14_TB:epwm14_syncin
+    SYNCOUT_EPWM1 -> epwm15_TB:epwm15_syncin
+    SYNCOUT_EPWM1 -> epwm16_TB:epwm16_syncin
+    SYNCOUT_EPWM1 -> epwm11_TB:epwm11_syncin
+    SYNCOUT_EPWM1 -> epwm12_TB:epwm12_syncin
+
+
+}

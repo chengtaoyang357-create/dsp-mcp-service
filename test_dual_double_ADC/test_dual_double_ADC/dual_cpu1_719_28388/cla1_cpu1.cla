@@ -1,0 +1,269 @@
+//#############################################################################
+//
+// FILE:   cla_ex7_shared_resource_handling_cla.cla
+//
+// TITLE:  Handling shared resources across C28x and CLA
+//
+// Task 1 toggles the EPWM1A output using Software force
+// Task 8 initializes the CLA flag
+//
+//#############################################################################
+//
+//
+// 
+// C2000Ware v5.04.00.00
+//
+// Copyright (C) 2024 Texas Instruments Incorporated - http://www.ti.com
+//
+// Redistribution and use in source and binary forms, with or without 
+// modification, are permitted provided that the following conditions 
+// are met:
+// 
+//   Redistributions of source code must retain the above copyright 
+//   notice, this list of conditions and the following disclaimer.
+// 
+//   Redistributions in binary form must reproduce the above copyright
+//   notice, this list of conditions and the following disclaimer in the 
+//   documentation and/or other materials provided with the   
+//   distribution.
+// 
+//   Neither the name of Texas Instruments Incorporated nor the names of
+//   its contributors may be used to endorse or promote products derived
+//   from this software without specific prior written permission.
+// 
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS 
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT 
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT 
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, 
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT 
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT 
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE 
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+// $
+//#############################################################################
+
+//
+// Included Files
+//
+#undef __TMS320C28XX__
+
+#include "cla1_cpu1.h"
+#include <stdint.h>
+#include "driverlib.h"
+#include "device.h"
+#include "board.h"
+
+#include "gpio_reg_cla.h"
+#include "cm2249_cla.h"
+
+
+//
+// Globals
+//
+// Note that the globals defined in the .cla source are global to the cla source
+// file.  i.e. they may be shared across tasks. But they cannot be assigned an
+// initialized value here. To do so, one-time initialization task is used that
+// is triggered by software at the beginning
+//
+
+// TASK7 DAC
+extern uint16_t dac_all_channel_data_cla[16]; //CLA只读
+extern uint16_t dac_all_channel_data_offset[8];
+
+// TASK6 EXT_ADC
+int16_t adc_all_channel_cla[16];
+#pragma DATA_SECTION(adc_all_channel_cla, "cla1ToCpuMsgRAM");
+int16_t adc_all_channel_cla2[16];
+#pragma DATA_SECTION(adc_all_channel_cla2, "cla1ToCpuMsgRAM");
+uint16_t cm2249_busy;
+#pragma DATA_SECTION(cm2249_busy, "cla1ToCpuMsgRAM");
+
+
+//-----------------------------------------------------------------------------
+//
+// Task 1 - PWM output control via software
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt)) void Cla1Task1 ( void )
+{
+    //GPIO_togglePin(test_GPIO34);
+    uint16_t tmp_i;
+    for (tmp_i = 0; tmp_i < 20; tmp_i++)
+    {
+        GPIO_togglePortPins(GPIO_PORT_B, 0x04);
+        delay_cla(22222222);
+    }
+    
+
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 2 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task2 ( void )
+{
+    
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 3 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task3 ( void )
+{
+
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 4 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task4 ( void )
+{
+
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 5 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task5 ( void )
+{
+
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 6 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task6 ( void )
+{
+    static uint16_t ch_i, wait_busy_cnt;
+
+
+    cm2249_busy = 1;
+
+    // SET_CM2249_CTRL(ADC_CVT_test_GPIO12); // test IO
+
+    SET_CM2249_CTRL(ADC_CONVST);
+    CM2249_DELAY_60NS;
+    CLEAR_CM2249_CTRL(ADC_CONVST);
+    CM2249_DELAY_50NS;
+
+    for (wait_busy_cnt = 0; wait_busy_cnt < 300; wait_busy_cnt++)
+    {
+        // 理论上会在1微秒内完成转换
+        // 下方指令非单周期，因此计数300已留足余量
+        if (CHECK_CM2249_CTRL(ADC_BUSY_OD) == 0)
+        {
+            break;
+        }
+    }
+
+    CLEAR_CM2249_CTRL(ADC_CS1);
+    CM2249_DELAY_60NS;
+    CM2249_DELAY_100NS;
+    for (ch_i = 0; ch_i < 16; ch_i++)
+    {
+        CLEAR_CM2249_CTRL(ADC_RD);
+        CM2249_DELAY_50NS;
+        adc_all_channel_cla[ch_i] = READ_CM2249_DATA;
+        // CM2249_DELAY_5NS;
+        SET_CM2249_CTRL(ADC_RD);
+        CM2249_DELAY_20NS;
+    }
+    SET_CM2249_CTRL(ADC_CS1);
+
+    CM2249_DELAY_700NS;
+
+    CLEAR_CM2249_CTRL(ADC_CS2);
+    CM2249_DELAY_60NS;
+    CM2249_DELAY_100NS;
+    for (ch_i = 0; ch_i < 16; ch_i++)
+    {
+        CLEAR_CM2249_CTRL(ADC_RD);
+        CM2249_DELAY_50NS;
+        adc_all_channel_cla2[ch_i] = READ_CM2249_DATA;
+        // CM2249_DELAY_5NS;
+        SET_CM2249_CTRL(ADC_RD);
+        CM2249_DELAY_20NS;
+    }
+    SET_CM2249_CTRL(ADC_CS2);
+
+    cm2249_busy = 0;
+
+
+}
+
+//-----------------------------------------------------------------------------
+//
+// Task 7 - Title Here
+//
+// Description: Description/steps here.
+//
+//-----------------------------------------------------------------------------
+
+
+
+__attribute__((interrupt))  void Cla1Task7 ( void )
+{
+    // SET_GPIO(ADC_CVT_test_GPIO12); // test IO
+    uint16_t dac_i, dac_data, dac_ch;
+    dac_ch = 0;
+    for (dac_i = 0; dac_i < 8; dac_i++)
+    {
+        dac_data = dac_all_channel_data_cla[dac_i + dac_all_channel_data_offset[dac_i]];
+        HWREGH_CLA(DAC_SPI_BASE + SPI_O_FFRX) &= 0xDFFF; // 清空FIFO
+        HWREGH_CLA(DAC_SPI_BASE + SPI_O_FFRX) |= 0x2000; // 恢复FIFO
+        // CLEAR_GPIO(DAC_SYNC);
+        
+        HWREGH_CLA(DAC_SPI_BASE + SPI_O_TXBUF) = (dac_ch << 8) & 0xFF00;
+        HWREGH_CLA(DAC_SPI_BASE + SPI_O_TXBUF) = (dac_data) & 0xFF00;
+        HWREGH_CLA(DAC_SPI_BASE + SPI_O_TXBUF) = (dac_data << 8) & 0xFF00;
+        
+        // 当数据开始从MOSI发出时, FIFO中的数据就已经被移出
+        // 因此, 无法通过判断发送缓冲区来判断发送是否完成
+        // 从而, 通过判断接受缓冲区来判断发送是否已经完成
+        while ((HWREGH_CLA(DAC_SPI_BASE + SPI_O_FFRX) & 0x1F00) != 0x0300);
+        dac_ch += 2;
+        // SET_GPIO(DAC_SYNC);
+        delay_cla(1);
+    }
+    // CLEAR_GPIO(ADC_CVT_test_GPIO12); // test IO
+}
+
+///-----------------------------------------------------------------------------
+//
+// Task 8 - 背景任务
+//
+// Description: This task will initialize the CLA global variables
+//
+//-----------------------------------------------------------------------------
+__attribute__((interrupt))  void Cla1Task8 ( void )
+{
+    
+}
+
+//
+// End of File
+//
+

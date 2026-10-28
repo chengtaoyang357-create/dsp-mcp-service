@@ -1,0 +1,22 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pyproject.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dsp_mcp_service/adapter.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/dsp_mcp_service/client_result.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'uv.lock', LF will be replaced by CRLF the next time Git touches it
+ README.md                                          | 197 [32m+++++[m[31m--[m
+ client_demo.py                                     | 126 [31m-----[m
+ config.json                                        |  33 [32m+[m[31m-[m
+ logs/dsp_service.log                               |  57 [32m++[m
+ mcp_demo.py                                        |  47 [31m--[m
+ practice_dsp_json.py                               |  47 [31m--[m
+ practice_logging.py                                |  36 [31m--[m
+ pyproject.toml                                     |   8 [32m+[m[31m-[m
+ ...207\275\346\225\260\350\260\203\347\224\250.py" |  78 [31m---[m
+ ...270\200\346\254\241\345\255\246\344\271\240.py" |  50 [31m--[m
+ src/dsp_mcp_service/adapter.py                     | 577 [32m+++++++++++++++++++[m[31m--[m
+ src/dsp_mcp_service/client_result.py               |  10 [32m+[m[31m-[m
+ src/dsp_mcp_service/practice_day5.py               |  47 [31m--[m
+ src/dsp_mcp_service/response.py                    |   8 [32m+[m[31m-[m
+ test/test_adapter.py                               | 283 [32m+++++++++[m[31m-[m
+ uv.lock                                            | 166 [32m+++++[m[31m-[m
+ 16 files changed, 1234 insertions(+), 536 deletions(-)

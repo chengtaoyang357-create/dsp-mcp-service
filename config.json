@@ -2,6 +2,35 @@
 {
   "device_name": "DSP_SIMULATOR",
   "sampling_rate_hz": 20000,
-  "simulation_mode": true,
-  "temperature_c": 32.5
+  "mode": "udp",
+  "temperature_c": 32.5,
+  "dsp_udp": {
+    "device_ip": "192.168.2.22",
+    "device_port": 6600,
+    "bind_ip": "0.0.0.0",
+    "bind_port": 5530,
+    "sync_bytes": 1440,
+    "tail_bytes": 32,
+    "sample_count": 8,
+    "sample_bytes": 180,
+    "sample_data_format": "<I14f",
+    "sample_fields": [
+      "pwm_cnt",
+      "rotor_speed_hz",
+      "fake_sine",
+      "fake_out",
+      "psgi_out",
+      "i_c_x1",
+      "i_c_y1",
+      "i_c_x2",
+      "i_c_y2",
+      "i_c_z",
+      "disp_x1",
+      "disp_y1",
+      "disp_x2",
+      "disp_y2",
+      "disp_z"
+    ],
+    "stale_after_seconds": 1.0
+  }
 }

@@ -56,6 +56,14 @@ def parse_tool_result(result) -> dict:
             "error": "工具返回的数据不是 JSON 对象",
         }
 
+    # 新版工具使用统一包络；显式缺少 data 的成功包不能继续当成功处理。
+    if data.get("status") == "success" and "data" in data and data["data"] is None:
+        return {
+            "status": "error",
+            "data": data,
+            "error": "工具成功响应缺少 data 数据",
+        }
+
     # 第五层：检查业务状态
     if data.get("status") != "success":
         return {

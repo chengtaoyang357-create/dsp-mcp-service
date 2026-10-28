@@ -1,0 +1,8 @@
+{
+    "interruptInfo" : [
+        {
+            "interruptName": "INT_myEPWM11",
+            "interruptHandler": "INT_myEPWM11_ISR"
+        }
+    ]
+}

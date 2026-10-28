@@ -1,0 +1,72 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "basic_AMB_28388_cpu1",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "dual_cpu1_719_28388",
+                "resourceId": "/dual_cpu1_719_28388"
+            },
+            "launchSettings": {
+                "coresToLoadForProjectLaunch": [
+                    "C28xx_CPU1",
+                    "CPU1_CLA1"
+                ]
+            },
+            "connections": [
+                {
+                    "name": "Texas Instruments XDS110 USB Debug Probe_0",
+                    "cores": [
+                        {
+                            "name": "C28xx_CPU1",
+                            "program": "${workspaceFolder}/dual_cpu1_719_28388/RAM/cpu1.out",
+                        },
+                        {
+                            "name": "CPU1_CLA1",
+                            "loadSymbolsOnly": true,
+                            "program": "${workspaceFolder}/dual_cpu1_719_28388/RAM/cpu1.out"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "dual_28388",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "dual_719_28388",
+                "resourceId": "/dual_719_28388"
+            },
+            "launchSettings": {
+                "coresToLoadForProjectLaunch": [
+                    "C28xx_CPU1",
+                    "CPU1_CLA1",
+                    "C28xx_CPU2",
+                ]
+            },
+            "connections": [
+                {
+                    "name": "Texas Instruments XDS110 USB Debug Probe_0",
+                    "cores": [
+                        {
+                            "name": "C28xx_CPU1",
+                            "program": "${workspaceFolder}/dual_cpu1_719_28388/RAM/cpu1.out",
+                        },
+                        {
+                            "name": "CPU1_CLA1",
+                            "loadSymbolsOnly": true,
+                            "program": "${workspaceFolder}/dual_cpu1_719_28388/RAM/cpu1.out"
+                        },
+                        {
+                            "name": "C28xx_CPU2",
+                            "program": "${workspaceFolder}/dual_cpu2_719_28388/RAM/cpu2.out",
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

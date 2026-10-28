@@ -1,0 +1,44 @@
+pid_kP_x1.type = "float32"
+pid_kD_x1.type = "float32"
+pid_kP_y1.type = "float32"
+pid_kD_y1.type = "float32"
+pid_kP_x2.type = "float32"
+pid_kD_x2.type = "float32"
+pid_kP_y2.type = "float32"
+pid_kD_y2.type = "float32"
+pid_kP_z.type = "float32"
+pid_kD_z.type = "float32"
+
+ia1_ref.type = "float32"
+ic1_ref.type = "float32"
+ia2_ref.type = "float32"
+ic2_ref.type = "float32"
+ia3_ref.type = "float32"
+ic3_ref.type = "float32"
+ia4_ref.type = "float32"
+ic4_ref.type = "float32"
+ia5_ref.type = "float32"
+ic5_ref.type = "float32"
+
+not_a_var.type = "float32"
+
+remote_port.type = "uint16"
+remote_port.address = 0x000393F7
+
+control_flag.is_struct = true
+control_flag.parts.all.offset = 0
+control_flag.parts.all.type = "uint16"
+control_flag.parts.all.format = "dec"
+
+control_flag.parts.bit.is_struct = true
+control_flag.parts.bit.parts.xy1.type = "uint16"
+control_flag.parts.bit.parts.xy1.mask = 0b01
+
+control_flag.parts.bit.parts.xy2.type = "uint16"
+control_flag.parts.bit.parts.xy2.mask = 0b10
+
+control_flag.parts.bit.parts.z.type = "uint16"
+control_flag.parts.bit.parts.z.mask = 0b100
+
+
+

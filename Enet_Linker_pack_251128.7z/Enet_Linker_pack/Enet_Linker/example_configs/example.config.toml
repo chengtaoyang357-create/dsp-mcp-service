@@ -1,0 +1,14 @@
+"format_file_path" = "./unpack.formats.c"
+"var_file_path" = "./variables.var.toml"
+"map_file_path" = "F:/test_28388/CPU1_RAM/epwm_ex3_synchronization.map"
+
+"local_ip" = "0.0.0.0"
+"local_port" = 5530
+
+"remote_ip" = "255.255.255.255"
+"remote_port" = 6600
+
+"broadcast_port" = 11037
+
+"lazy_bytes_num" = 32
+"pub_pack_cnt" = 20

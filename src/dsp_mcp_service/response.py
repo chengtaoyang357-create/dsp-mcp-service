@@ -8,6 +8,7 @@ def make_response(
     data: Any = None,
     simulated: bool = True,
     error: str | None = None,
+    source: str | None = None,
 ) -> dict:
     """生成统一的 DSP 工具响应。"""
 
@@ -23,10 +24,13 @@ def make_response(
     if status == "error":
         data = None
 
-    return {
+    response = {
         "status": status,
         "data": data,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "simulated": simulated,
         "error": error,
     }
+    if source is not None:
+        response["source"] = source
+    return response
