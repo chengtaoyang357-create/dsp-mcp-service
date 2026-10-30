@@ -16,7 +16,6 @@ from Log_scope import Log_scope
 import argparse
 import sys
 import qdarktheme
-
 if __name__ == '__main__':
 
     arg_parser = argparse.ArgumentParser(add_help=False)
@@ -26,6 +25,12 @@ if __name__ == '__main__':
                             help = '显示的数据点数, 默认为5000')
     arg_parser.add_argument('-p', '--port', required = False, \
                             help = '接受Linker广播的端口, 默认为11037, 需与Linker设置一致')
+    arg_parser.add_argument('--source', choices=('mcp', 'linker'), default='mcp', \
+                            help = '数据源：mcp 使用当前 MCP Web Client；linker 使用旧 ZeroMQ 发布端')
+    arg_parser.add_argument('--api_url', default='http://127.0.0.1:8765', \
+                            help = 'MCP Web Client 本地地址')
+    arg_parser.add_argument('--refresh_ms', type=int, default=200, \
+                            help = 'MCP 数据轮询周期（毫秒），默认100')
     arg_parser.add_argument('--time_name', required = False, \
                             help = '时间变量的标签名称, 默认为time, 时间变量会自动对齐到0')
     arg_parser.add_argument('--refresh_count', required = False, \

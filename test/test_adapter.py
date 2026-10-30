@@ -146,6 +146,33 @@ def test_udp_receiver_accepts_valid_datagram_and_reports_fresh_cache(monkeypatch
     )
 
 
+def test_udp_receiver_scope_window_keeps_latest_real_samples_in_order(monkeypatch):
+    receiver = _make_receiver()
+    _mark_bound(receiver)
+    monkeypatch.setattr(receiver, "_log_diagnostics_if_due", lambda force=False: None)
+
+    assert receiver._handle_datagram(
+        _make_udp_packet(), (receiver.device_ip, receiver.device_port)
+    ) is True
+
+    window = receiver.scope_sample_window(["pwm_cnt", "disp_x1", "disp_z"], max_samples=4)
+
+    assert window["sample_count"] == 4
+    assert window["fields"] == ["pwm_cnt", "disp_x1", "disp_z"]
+    assert window["columns"]["pwm_cnt"] == [1004, 1005, 1006, 1007]
+    assert window["columns"]["disp_x1"] == [410.0, 510.0, 610.0, 710.0]
+    assert window["columns"]["disp_z"] == [414.0, 514.0, 614.0, 714.0]
+
+
+def test_udp_receiver_scope_window_rejects_unknown_fields_and_unbounded_sizes():
+    receiver = _make_receiver()
+
+    with pytest.raises(ValueError, match="Unknown telemetry field"):
+        receiver.scope_sample_window(["not_a_dsp_field"])
+    with pytest.raises(ValueError, match="max_samples"):
+        receiver.scope_sample_window(["pwm_cnt"], max_samples=50_001)
+
+
 def test_udp_displacement_mapping_uses_confirmed_adc_field_names(monkeypatch):
     config = load_config()
     config["mode"] = "udp"
@@ -251,6 +278,13 @@ def test_udp_receiver_distinguishes_no_data_timeout_and_stale_data(monkeypatch):
     assert stale_snapshot["state"] == "valid_data_stale"
     assert stale_snapshot["status"] == "error"
     assert "data" not in stale_snapshot
+
+    assert receiver._handle_datagram(
+        _make_udp_packet(), (receiver.device_ip, receiver.device_port)
+    ) is True
+    recovered_snapshot = receiver.snapshot(start=False)
+    assert recovered_snapshot["state"] == "valid_data_fresh"
+    assert recovered_snapshot["status"] == "success"
 
 
 def test_udp_receiver_reports_socket_bind_failure_without_opening_network(monkeypatch):

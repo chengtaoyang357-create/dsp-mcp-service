@@ -1,6 +1,7 @@
 """DSP data adapter with simulated and read-only UDP telemetry modes."""
 
 import atexit
+from collections import deque
 import json
 import logging
 import math
@@ -17,6 +18,7 @@ CONFIG_PATH = PROJECT_DIR / "config.json"
 LOG_PATH = PROJECT_DIR / "logs" / "dsp_service.log"
 UDP_LOGGER = logging.getLogger("dsp_mcp_service.udp")
 _udp_logger_lock = threading.Lock()
+SCOPE_SAMPLE_WINDOW_CAPACITY = 50_000
 
 
 def _configure_udp_logger() -> logging.Logger:
@@ -87,6 +89,7 @@ class UdpTelemetryReceiver:
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
         self._latest = None
+        self._scope_sample_window = deque(maxlen=SCOPE_SAMPLE_WINDOW_CAPACITY)
         self._datagrams_received = 0
         self._valid_packets = 0
         self._invalid_packets = 0
@@ -128,6 +131,34 @@ class UdpTelemetryReceiver:
 
         feedback_id = struct.unpack_from("<h", packet, sync_bytes)[0]
         return {"samples": samples, "feedback_id": feedback_id}
+
+    def scope_sample_window(
+        self,
+        fields: list[str],
+        max_samples: int = 5000,
+    ) -> dict:
+        """Return a bounded columnar view of recently accepted real UDP samples."""
+        if type(max_samples) is not int or not 1 <= max_samples <= SCOPE_SAMPLE_WINDOW_CAPACITY:
+            raise ValueError(
+                f"max_samples must be between 1 and {SCOPE_SAMPLE_WINDOW_CAPACITY}"
+            )
+        if not isinstance(fields, (list, tuple)) or not fields:
+            raise ValueError("fields must be a non-empty list of telemetry field names")
+        unknown = set(fields) - set(self.sample_fields)
+        if unknown:
+            raise ValueError(f"Unknown telemetry field(s): {', '.join(sorted(unknown))}")
+
+        indices = [self.sample_fields.index(field) for field in fields]
+        with self._lock:
+            rows = list(self._scope_sample_window)[-max_samples:]
+        return {
+            "sample_count": len(rows),
+            "fields": list(fields),
+            "columns": {
+                field: [row[index] for row in rows]
+                for field, index in zip(fields, indices)
+            },
+        }
 
     def start(self) -> None:
         with self._lock:
@@ -257,8 +288,13 @@ class UdpTelemetryReceiver:
 
         received_at = _utc_now()
         received_monotonic = time.monotonic()
+        sample_rows = [
+            tuple(sample[field] for field in self.sample_fields)
+            for sample in parsed["samples"]
+        ]
         with self._lock:
             self._valid_packets += 1
+            self._scope_sample_window.extend(sample_rows)
             self._latest = {
                 **parsed,
                 "received_at": received_at,
@@ -426,6 +462,15 @@ def _udp_snapshot(config: dict) -> dict:
         return _get_udp_receiver(config).snapshot()
     except (KeyError, TypeError, ValueError, RuntimeError) as error:
         return {"status": "error", "error": f"Invalid UDP configuration: {error}", "state": "configuration_error"}
+
+
+def get_udp_scope_window(fields: list[str], max_samples: int = 5000) -> dict:
+    """Read a bounded sample window from the existing UDP receiver cache."""
+    config = load_config()
+    if config["mode"] != "udp":
+        raise RuntimeError("Scope telemetry windows require UDP mode; no simulated waveform is generated")
+    receiver = _get_udp_receiver(config)
+    return receiver.scope_sample_window(fields, max_samples)
 
 
 def get_dsp_status() -> dict:

@@ -43,6 +43,42 @@ def test_status_tool_returns_common_envelope_and_legacy_fields(monkeypatch):
     assert result["error"] is None
 
 
+def test_status_tool_can_include_optional_scope_window_without_changing_default(monkeypatch):
+    monkeypatch.setattr(mcp_server, "get_adapter_dsp_status", _status_result)
+    monkeypatch.setattr(
+        mcp_server,
+        "get_udp_scope_window",
+        lambda fields, max_samples: {
+            "sample_count": 2,
+            "fields": fields,
+            "columns": {"pwm_cnt": [10, 11], "disp_x1": [1.0, 2.0]},
+        },
+    )
+
+    result = mcp_server.get_dsp_status(
+        include_window=True, max_samples=2, fields=["pwm_cnt", "disp_x1"]
+    )
+
+    assert result["status"] == "success"
+    assert result["data"]["connected"] is True
+    assert result["data"]["scope_window"]["columns"]["pwm_cnt"] == [10, 11]
+
+
+def test_status_tool_scope_window_error_does_not_change_device_status(monkeypatch):
+    monkeypatch.setattr(mcp_server, "get_adapter_dsp_status", _status_result)
+    monkeypatch.setattr(
+        mcp_server,
+        "get_udp_scope_window",
+        lambda *_args: (_ for _ in ()).throw(RuntimeError("scope window unavailable")),
+    )
+
+    result = mcp_server.get_dsp_status(include_window=True)
+
+    assert result["status"] == "success"
+    assert result["connected"] is True
+    assert result["data"]["scope_window_error"] == "scope window unavailable"
+
+
 def test_status_tool_reports_disconnected_device(monkeypatch):
     monkeypatch.setattr(
         mcp_server,

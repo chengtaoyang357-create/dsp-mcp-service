@@ -3,6 +3,7 @@ from mcp.server import MCPServer
 from dsp_mcp_service.adapter import (
     get_displacement_data,
     get_dsp_status as get_adapter_dsp_status,
+    get_udp_scope_window,
     get_simulated_temperature,
     start_udp_receiver_if_configured,
 )
@@ -15,8 +16,12 @@ start_udp_receiver_if_configured()
 
 
 @server.tool()
-def get_dsp_status() -> dict:
-    """Return DSP connection status and the latest valid telemetry snapshot."""
+def get_dsp_status(
+    include_window: bool = False,
+    max_samples: int = 5000,
+    fields: list[str] | None = None,
+) -> dict:
+    """Return DSP status and optionally a bounded window of accepted UDP samples."""
     try:
         result = get_adapter_dsp_status()
     except Exception as error:
@@ -53,9 +58,21 @@ def get_dsp_status() -> dict:
         ) | {"device": result.get("device"), "connected": connected}
 
     ok = connected and result.get("status") == "normal"
+    response_data = result
+    window_error = None
+    if include_window and ok:
+        try:
+            window = get_udp_scope_window(
+                fields or ["pwm_cnt", "disp_x1", "disp_y1", "disp_x2", "disp_y2", "disp_z"],
+                max_samples,
+            )
+            response_data = {**result, "scope_window": window}
+        except (TypeError, ValueError, RuntimeError) as error:
+            window_error = str(error)
+            response_data = {**result, "scope_window_error": window_error}
     response = make_response(
         status="success" if ok else "error",
-        data=result if ok else None,
+        data=response_data if ok else None,
         simulated=simulated,
         error=None if ok else result.get("error", "DSP 设备未连接"),
         source=source,

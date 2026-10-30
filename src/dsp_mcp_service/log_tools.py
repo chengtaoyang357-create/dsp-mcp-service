@@ -1,4 +1,5 @@
 
+from collections import deque
 from pathlib import Path
 
 
@@ -66,9 +67,8 @@ def get_recent_logs(lines: int = 10) -> dict:
 
     # 读取最近的日志
     try:
-        content = log_file.read_text(encoding="utf-8")
-        log_lines = content.splitlines()
-        recent = log_lines[-lines:]
+        with log_file.open("r", encoding="utf-8") as stream:
+            recent = [line.rstrip("\r\n") for line in deque(stream, maxlen=lines)]
 
         return {
             "status": "success",

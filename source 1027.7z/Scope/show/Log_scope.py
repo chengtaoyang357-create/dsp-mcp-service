@@ -70,6 +70,8 @@ class Log_scope(QWidget):
         self.tabs = QTabWidget(self)
 
         #日志标签页
+        self._previous_stdout = sys.stdout
+        self._previous_stderr = sys.stderr
         self.logs_widget = Log_widget()
         sys.stdout = self.logs_widget
         sys.stderr = self.logs_widget
@@ -85,6 +87,14 @@ class Log_scope(QWidget):
             self.switch_tab(0)
         except BaseException as e:
             print(e)
+
+    def closeEvent(self, event):
+        scope = getattr(self, 'scope', None)
+        if scope is not None:
+            scope.stop_data_source()
+        sys.stdout = self._previous_stdout
+        sys.stderr = self._previous_stderr
+        super().closeEvent(event)
 
     def switch_tab(self, index: int):
         try:

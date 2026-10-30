@@ -2,9 +2,14 @@ import numpy as np
 import numexpr as ne
 import pyqtgraph as pg
 import sys
+import json
+import math
+import urllib.error
+import urllib.parse
+import urllib.request
 from PySide6.QtWidgets import QWidget, QApplication, QFrame, QGridLayout, QLabel, \
                         QPushButton, QVBoxLayout, QLineEdit, QInputDialog, QFileDialog
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QThread
 from PySide6.QtCore import Signal as QtSignal
 from PySide6.QtGui import QIntValidator
 import threading
@@ -17,27 +22,201 @@ import csv
 
 import argparse
 
+
+def parse_mcp_scope_response(payload, x_tags, y_tags):
+    """Extract only real, fresh UDP sample columns returned by MCP."""
+    if not isinstance(payload, dict):
+        raise ValueError("MCP scope response is not a JSON object")
+    if payload.get("transport_error"):
+        raise RuntimeError(payload["transport_error"])
+    if payload.get("ok") is not True:
+        raise RuntimeError(payload.get("error") or "MCP status request failed")
+
+    result = payload.get("result")
+    if not isinstance(result, dict):
+        raise ValueError("MCP response is missing its result object")
+    data = result.get("data")
+    if not isinstance(data, dict):
+        raise RuntimeError(result.get("error") or "No fresh DSP telemetry is available")
+    if result.get("scope_window_error"):
+        raise RuntimeError(result["scope_window_error"])
+    source = result.get("source", data.get("source"))
+    simulated = result.get("simulated", data.get("simulated"))
+    connected = result.get("connected", data.get("connected"))
+    if source != "dsp_udp" or simulated is not False:
+        raise RuntimeError("Scope requires real UDP data (source=dsp_udp, simulated=false)")
+    if connected is not True or result.get("status") != "success":
+        raise RuntimeError(result.get("error") or "DSP telemetry is not fresh")
+    if data.get("scope_window_error"):
+        raise RuntimeError(data["scope_window_error"])
+
+    window = data.get("scope_window")
+    if isinstance(window, dict):
+        columns = window.get("columns")
+        received_at = data.get("telemetry", {}).get("received_at")
+        legacy_window = False
+    else:
+        telemetry = data.get("telemetry")
+        samples = telemetry.get("samples") if isinstance(telemetry, dict) else None
+        if not isinstance(samples, list) or not samples:
+            raise RuntimeError("MCP response contains no telemetry samples")
+        if not all(isinstance(sample, dict) for sample in samples):
+            raise ValueError("Telemetry samples must be JSON objects")
+        fields = set().union(*(sample.keys() for sample in samples))
+        columns = {
+            field: [sample.get(field) for sample in samples]
+            for field in set(x_tags) | set(y_tags)
+            if field in fields
+        }
+        received_at = telemetry.get("received_at")
+        legacy_window = True
+
+    if not isinstance(columns, dict):
+        raise ValueError("Telemetry sample columns are missing")
+    required = set(x_tags) | set(y_tags)
+    missing = required - set(columns)
+    if missing:
+        raise ValueError(f"DSP telemetry is missing field(s): {', '.join(sorted(missing))}")
+
+    converted = {}
+    lengths = set()
+    for field in required:
+        values = columns[field]
+        if not isinstance(values, list):
+            raise ValueError(f"DSP field {field} is not an array")
+        numeric = []
+        for value in values:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"DSP field {field} contains a non-numeric value")
+            if not math.isfinite(float(value)):
+                raise ValueError(f"DSP field {field} contains a non-finite value")
+            numeric.append(value)
+        converted[field] = numeric
+        lengths.add(len(numeric))
+
+    if len(lengths) != 1 or not lengths or next(iter(lengths)) == 0:
+        raise ValueError("DSP x/y sample arrays are empty or have different lengths")
+    return {
+        "columns": converted,
+        "received_at": received_at,
+        "device": data.get("device"),
+        "sample_count": next(iter(lengths)),
+        "legacy_window": legacy_window,
+    }
+
+
+class MCPPollingWorker(QThread):
+    """Poll the local MCP web bridge without blocking the Qt event loop."""
+
+    snapshot_received = QtSignal(object)
+
+    def __init__(self, api_url, fields, max_samples, interval_ms=100, parent=None):
+        super().__init__(parent)
+        self.api_url = api_url.rstrip("/")
+        self.interval_ms = max(20, int(interval_ms))
+        self._request_lock = threading.Lock()
+        self._fields = list(fields)
+        self._max_samples = int(max_samples)
+        self._stop_event = threading.Event()
+        self._legacy_api = False
+
+    def update_request(self, fields, max_samples):
+        with self._request_lock:
+            self._fields = list(fields)
+            self._max_samples = int(max_samples)
+
+    def stop(self):
+        self._stop_event.set()
+
+    @staticmethod
+    def _read_json(request):
+        with urllib.request.urlopen(request, timeout=3) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    def _read_snapshot(self):
+        if not self._legacy_api:
+            with self._request_lock:
+                fields = list(self._fields)
+                max_samples = self._max_samples
+            query = urllib.parse.urlencode({
+                "fields": ",".join(fields),
+                "max_samples": str(max_samples),
+            })
+            request = urllib.request.Request(
+                f"{self.api_url}/api/scope-snapshot?{query}",
+                headers={"Accept": "application/json"},
+            )
+            try:
+                return self._read_json(request)
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+                self._legacy_api = True
+
+        # Older web_client versions have /api/call but not the no-history scope endpoint.
+        request = urllib.request.Request(
+            f"{self.api_url}/api/call",
+            data=json.dumps({"name": "get_dsp_status", "arguments": {}}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            method="POST",
+        )
+        payload = self._read_json(request)
+        payload["legacy_api"] = True
+        return payload
+
+    def run(self):
+        while not self._stop_event.is_set():
+            try:
+                payload = self._read_snapshot()
+            except Exception as error:
+                payload = {"transport_error": f"{type(error).__name__}: {error}"}
+            self.snapshot_received.emit(payload)
+            interval = max(self.interval_ms / 1000, 0.5) if self._legacy_api else self.interval_ms / 1000
+            self._stop_event.wait(interval)
+
+
 class Oscilloscope(QWidget):
     update_curve_signal = QtSignal(name ='update_curve')
 
     def __init__(self, input_config = dict()):
         super(Oscilloscope, self).__init__()
 
+        source = str(input_config.get('source', 'mcp')).strip().lower()
+        if source not in ('mcp', 'linker'):
+            raise ValueError("source must be 'mcp' or 'linker'")
+        default_tags = (
+            'pwm_cnt~disp_x1;pwm_cnt~disp_y1;pwm_cnt~disp_x2;pwm_cnt~disp_y2;pwm_cnt~disp_z'
+            if source == 'mcp' else ''
+        )
         self.default_config = {
-            'tags' : '',
-            'len' : '5000',
+            'source': source,
+            'api_url': 'http://127.0.0.1:8765',
+            'refresh_ms': '200',
+            'tags' : default_tags,
+            'len' : '1000',
             'port': '11037',
-            'time_name' : 'time',
+            'time_name' : 'pwm_cnt' if source == 'mcp' else 'time',
             'refresh_count' : '40',
-            'opengl' : 'True',
-            'xrange': '10~0',
-            'yrange': '10~0'
+            'opengl' : 'False',
+            'xrange': '',
+            'yrange': ''
         }
 
         self.default_config.update(input_config)
+        self.source = source
+        self._last_mcp_packet_at = None
+        self._mcp_columns = {}
+        self._legacy_api = False
+        self._reader_stop = threading.Event()
+        self.mcp_worker = None
+        self.thread_test_auto_data = None
 
         # pyqtgraph全局设置
-        self.is_opengl = bool(self.default_config.get('opengl', 'True'))
+        opengl_value = self.default_config.get('opengl', False)
+        self.is_opengl = (
+            opengl_value if isinstance(opengl_value, bool)
+            else str(opengl_value).strip().lower() in ('1', 'true', 'yes', 'on')
+        )
         self.plot_theme = self.default_config.get('plot_theme', '')
         if self.plot_theme == '':
             self.plot_theme = self.default_config.get('theme', '')
@@ -49,10 +228,15 @@ class Oscilloscope(QWidget):
         else:
             pg.setConfigOptions(useOpenGL = self.is_opengl)
         
-        #客户端订阅初始化
-        self.context = zmq.Context()
-        self.socket = self.context.socket(zmq.SUB)
-        self.socket.connect(f'tcp://localhost:{self.default_config["port"]}')
+        # Linker source is retained as an explicit compatibility mode. The default
+        # Scope path reads through the existing local MCP web client.
+        self.context = None
+        self.socket = None
+        if self.source == 'linker':
+            self.context = zmq.Context()
+            self.socket = self.context.socket(zmq.SUB)
+            self.socket.connect(f'tcp://localhost:{self.default_config["port"]}')
+            self.socket.setsockopt(zmq.SUBSCRIBE, b'')
 
         #订阅标签初始化，默认无标签
         self.target_tags_y = [] # y轴的标签，可重复，用于生成对应的曲线，但实际数据存储仍不重复
@@ -62,8 +246,6 @@ class Oscilloscope(QWidget):
 
         self.tags_x_expr: list[str] = []
         self.tags_y_expr: list[str] = []
-
-        self.socket.setsockopt(zmq.SUBSCRIBE, b'')
 
         #线程锁，避免重新设置标签或点数时的数据竞争
         self.lock_deque = threading.Lock()
@@ -121,13 +303,106 @@ class Oscilloscope(QWidget):
         #绑定更新曲线数据的信号
         self.update_curve_signal.connect(self.update_curves_data)
 
-        #多线程定时从服务端接受订阅
-        self.thread_test_auto_data = threading.Thread(target = self.loop_read_data_from_server)
-        self.thread_test_auto_data.daemon = True
-        self.thread_test_auto_data.start()
+        if self.source == 'mcp':
+            fields = sorted(self.target_tags_x | set(self.target_tags_y))
+            self.mcp_worker = MCPPollingWorker(
+                self.default_config['api_url'], fields, self.max_points,
+                interval_ms=int(self.default_config['refresh_ms']), parent=self,
+            )
+            self.mcp_worker.snapshot_received.connect(self.handle_mcp_snapshot)
+            self.mcp_worker.start()
+            self.status_label.setText(
+                f"等待 MCP/UDP 数据：{self.default_config['api_url']}"
+            )
+        else:
+            # 兼容原有 Linker ZeroMQ 发布端。
+            self.thread_test_auto_data = threading.Thread(target=self.loop_read_data_from_server)
+            self.thread_test_auto_data.daemon = True
+            self.thread_test_auto_data.start()
+
+    def _clear_mcp_display(self, message):
+        self._mcp_columns = {}
+        self._last_mcp_packet_at = None
+        for curve in self.curves:
+            curve.setData([], [])
+        self.status_label.setText(message)
+
+    def handle_mcp_snapshot(self, payload):
+        """Receive a worker result on the GUI thread and update only real UDP samples."""
+        try:
+            parsed = parse_mcp_scope_response(
+                payload,
+                sorted(self.target_tags_x),
+                list(self.target_tags_y),
+            )
+        except (TypeError, ValueError, RuntimeError) as error:
+            if payload.get('transport_error'):
+                self._clear_mcp_display(
+                    f"MCP 数据读取失败：{payload['transport_error']}。请先启动 web_client.py。"
+                )
+            else:
+                self._clear_mcp_display(f"等待有效 DSP 数据：{error}")
+            return
+
+        received_at = parsed['received_at']
+        if not received_at:
+            self._clear_mcp_display("MCP 返回数据缺少接收时间戳，已停止绘图")
+            return
+        if received_at == self._last_mcp_packet_at:
+            return
+
+        self._last_mcp_packet_at = received_at
+        self._mcp_columns = parsed['columns']
+        self._legacy_api = bool(payload.get('legacy_api'))
+        source_label = "兼容 API（最新 UDP 包）" if self._legacy_api else "MCP UDP 窗口"
+        status = (
+            f"实时数据：{parsed['device'] or 'DSP'} · source=dsp_udp · "
+            f"simulated=false · {parsed['sample_count']} 点 · {source_label} · "
+            f"接收时间 {received_at} · 位移单位未确认"
+        )
+        selected_values = [
+            value
+            for tag in self.target_tags_y
+            for value in self._mcp_columns.get(tag, [])
+        ]
+        if selected_values and all(value == 0 for value in selected_values):
+            status += " · 当前采样值全为零（按原值显示）"
+        self.status_label.setText(status)
+        if not self.is_pause:
+            self.update_curve_signal.emit()
+
+    def stop_data_source(self):
+        """Stop the selected reader and release its local transport resources."""
+        if self.mcp_worker is not None:
+            self.mcp_worker.stop()
+            self.mcp_worker.wait(3500)
+            self.mcp_worker = None
+        self._reader_stop.set()
+        if self.thread_test_auto_data is not None:
+            self.thread_test_auto_data.join(timeout=2.0)
+            self.thread_test_auto_data = None
+        if self.socket is not None:
+            self.socket.close(linger=0)
+            self.socket = None
+        if self.context is not None:
+            self.context.term()
+            self.context = None
+        if self.log_file is not None:
+            with self.lock_log_file:
+                self.log_file.flush()
+                self.log_file.close()
+                self.log_file = None
+                self.csv_writer = None
+
+    def closeEvent(self, event):
+        self.stop_data_source()
+        event.accept()
             
     def update_curves_data(self):
         '在主线程中更新曲线数据'
+        if self.source == 'mcp':
+            self._update_mcp_curves()
+            return
         tmp_cnt = 0
         update_info = dict()
         for tag in self.target_tags_y:
@@ -205,6 +480,59 @@ class Oscilloscope(QWidget):
                 self.curves[i].setData(update_info[i][0], update_info[i][1])
             self.lock_curve.release()
 
+    def _update_mcp_curves(self):
+        if not self._mcp_columns or not self.curves:
+            return
+        plot_x_values = []
+        for curve_index, tag in enumerate(self.target_tags_y):
+            x_tag = self.dict_tags_y_to_x.get(tag)
+            x_values = self._mcp_columns.get(x_tag)
+            y_values = self._mcp_columns.get(tag)
+            if x_values is None or y_values is None or len(x_values) != len(y_values):
+                self._clear_mcp_display(f"遥测字段不匹配：{x_tag}~{tag}")
+                return
+
+            raw_x_array = np.asarray(x_values, dtype=np.float64)
+            x_array = np.asarray(x_values, dtype=np.float64)
+            y_array = np.asarray(y_values, dtype=np.float64)
+            try:
+                x_array = ne.evaluate(
+                    self.tags_x_expr[curve_index],
+                    local_dict={'this_tag_x_array': x_array},
+                )
+                y_array = ne.evaluate(
+                    self.tags_y_expr[curve_index],
+                    local_dict={'this_tag_y_array': y_array},
+                )
+            except Exception as error:
+                self._clear_mcp_display(f"波形表达式错误：{error}")
+                return
+
+            # Break the line across missing PWM counters instead of drawing an
+            # invented interpolation through dropped UDP samples.
+            if x_tag == 'pwm_cnt' and len(raw_x_array) > 1:
+                gaps = np.where(np.diff(raw_x_array) != 1)[0]
+                if len(gaps):
+                    gap_indices = set(gaps.tolist())
+                    x_out = []
+                    y_out = []
+                    for point in range(len(x_array)):
+                        x_out.append(x_array[point])
+                        y_out.append(y_array[point])
+                        if point in gap_indices:
+                            x_out.append(x_array[point + 1])
+                            y_out.append(np.nan)
+                    x_array = np.asarray(x_out, dtype=np.float64)
+                    y_array = np.asarray(y_out, dtype=np.float64)
+
+            self.curves[curve_index].setData(x_array, y_array, connect='finite')
+            if curve_index == 0:
+                plot_x_values = x_array[np.isfinite(x_array)]
+
+        if len(plot_x_values) > 1 and plot_x_values[-1] > plot_x_values[0]:
+            self.plots.setXRange(float(plot_x_values[0]), float(plot_x_values[-1]), padding=0.02)
+        self.plots.enableAutoRange(axis=pg.ViewBox.YAxis, enable=True)
+
     def init_gui(self):
         '主界面初始化'
         self.setGeometry(200, 200, 500, 400)
@@ -220,7 +548,7 @@ class Oscilloscope(QWidget):
 
         #设置过滤器，点数只能输入正数
         points_len_validator = QIntValidator()
-        points_len_validator.setRange(0, 1000000)
+        points_len_validator.setRange(1, 50000)
         self.points_len_box = QLineEdit(str(int(self.max_points)))
         self.points_len_box.setValidator(points_len_validator)
 
@@ -261,19 +589,29 @@ class Oscilloscope(QWidget):
         #在frame中添加graph的示波器窗口
         verticalLayout = QVBoxLayout(self.frame)
 
+        self.status_label = QLabel("等待 MCP 数据…" if self.source == 'mcp' else "等待 Linker 数据…", self.frame)
+        self.status_label.setWordWrap(True)
+        verticalLayout.addWidget(self.status_label)
+
         scope_widget = pg.GraphicsLayoutWidget(self.frame)
 
         verticalLayout.addWidget(scope_widget)
         self.plots = scope_widget.addPlot()
         try:
-            x_ranges = [float(x) for x in self.default_config.get('xrange', '10~0').split('~')]
-            y_ranges = [float(x) for x in self.default_config.get('yrange', '10~0').split('~')]
-            if x_ranges[0] < x_ranges[1]:
-                self.plots.setYRange(x_ranges[0], x_ranges[1], padding = 0)
-            if y_ranges[0] < y_ranges[1]:
+            x_range_text = self.default_config.get('xrange', '')
+            y_range_text = self.default_config.get('yrange', '')
+            x_ranges = [float(x) for x in x_range_text.split('~')] if x_range_text else []
+            y_ranges = [float(x) for x in y_range_text.split('~')] if y_range_text else []
+            if len(x_ranges) == 2 and x_ranges[0] < x_ranges[1]:
+                self.plots.setXRange(x_ranges[0], x_ranges[1], padding=0)
+            if len(y_ranges) == 2 and y_ranges[0] < y_ranges[1]:
                 self.plots.setYRange(y_ranges[0], y_ranges[1], padding = 0)
         except BaseException:
             pass
+        if self.source == 'mcp':
+            self.plots.setLabel('bottom', 'DSP sample counter (pwm_cnt)')
+            self.plots.setLabel('left', 'Displacement value (unit unconfirmed)')
+            self.plots.enableAutoRange()
         self.plots.showGrid(x = True, y = True)
         self.plots.addLegend()
 
@@ -344,7 +682,10 @@ class Oscilloscope(QWidget):
 
         tmp_cnt = 0
         for tag in self.target_tags_y:
-            self.curves.append(self.plots.plot(pen = self.colors[tmp_cnt], name = tag))
+            curve = self.plots.plot(pen=self.colors[tmp_cnt], name=tag)
+            curve.setClipToView(True)
+            curve.setDownsampling(auto=True, method='peak')
+            self.curves.append(curve)
             # self.curves.append(self.plots.scatterPlot(pen = self.colors[tmp_cnt], symbol = 'o', name = tag))
             tmp_cnt = (tmp_cnt + 1) % 7
 
@@ -410,13 +751,14 @@ class Oscilloscope(QWidget):
         tmp_text = self.points_len_box.text().strip(' ')
         if tmp_text.isnumeric():
             points_num = int(tmp_text)
-            with self.lock_curve and self.lock_deque:
-                self.max_points = points_num
+            if points_num > 0:
+                with self.lock_deque, self.lock_curve:
+                    self.max_points = points_num
 
         self.points_len_box.setText(str(self.max_points))
 
         #更新曲线与数据存储空间
-        with self.lock_curve and self.lock_deque:
+        with self.lock_deque, self.lock_curve:
             tmp_pause_state = self.is_pause
             self.set_pause_state(True)
             # self.is_pause = True
@@ -440,6 +782,9 @@ class Oscilloscope(QWidget):
 
             self.set_pause_state(tmp_pause_state)
             # self.is_pause = tmp_pause_state
+            if self.mcp_worker is not None:
+                fields = sorted(self.target_tags_x | set(self.target_tags_y))
+                self.mcp_worker.update_request(fields, self.max_points)
 
 
     def btn_expand_click(self):
@@ -453,6 +798,8 @@ class Oscilloscope(QWidget):
 
     def read_data_from_server(self):
         '从发布端获取信息'
+        if self.socket is None:
+            return
         try:
             #不阻塞读取，便于其它任务的执行
             tmp_datas = collections.deque(maxlen = 10000)
@@ -556,7 +903,7 @@ class Oscilloscope(QWidget):
             
 
     def loop_read_data_from_server(self):
-        while True:
+        while not self._reader_stop.is_set():
             # if self.is_pause:
             #     time.sleep(1)
             # else:
@@ -566,7 +913,7 @@ class Oscilloscope(QWidget):
             # 暂停时仅不刷新界面，仍处理数据
             self.read_data_from_server()
             # 接收服务端广播的时间相对较长，延时降低CPU负载
-            time.sleep(0.00001)
+            self._reader_stop.wait(0.01)
 
     def set_pause_state(self, is_pause: bool):
         #清空last_time_data避免超时丢失数据误判断
