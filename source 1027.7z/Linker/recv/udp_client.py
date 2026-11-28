@@ -13,9 +13,19 @@ import re
 
 from PySide6.QtCore import Signal as QtSignal, QThread, QObject
 
+
+class VariableExchange:
+    """One Linker command/reply pair owned by the existing UDP receiver."""
+
+    def __init__(self):
+        self.event = threading.Event()
+        self.reply = None
+        self.cancelled = False
+
 class Thread_signal(QObject):
     send_finish_signal = QtSignal()
     feedback_signal = QtSignal(dict)
+    transport_signal = QtSignal(str)
 
 class Thread_socket(threading.Thread):
 
@@ -74,6 +84,30 @@ class Thread_socket(threading.Thread):
         self.is_soft_reset = False
 
         self.wait_re_connect = False
+        self.received_packets = 0
+        self.invalid_length_packets = 0
+        self._cancel_exchange = None
+
+    def exchange_variable(self, command, timeout=3.0):
+        """Issue one existing variable command without binding another UDP port."""
+        if not self.is_alive() or not self.run_flag or self.wait_re_connect:
+            raise OSError("Linker UDP receiver is not running")
+        deadline = time.monotonic() + timeout
+        while self.send_step or self.feedback_state or self.send_bytes:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Linker variable channel is busy")
+            time.sleep(0.01)
+        token = VariableExchange()
+        self.send_bytes.append({"msg": command, "send_obj": token})
+        self.send_step = 1
+        remaining = max(0.01, deadline - time.monotonic())
+        if not token.event.wait(remaining):
+            token.cancelled = True
+            self._cancel_exchange = token
+            raise TimeoutError("No matching DSP variable reply")
+        if token.reply is None:
+            raise TimeoutError("Linker variable exchange cancelled")
+        return token.reply
 
     def part_reset(self, bytes_size: int, cut_bytes_size: int, lazy_bytes_size: int):
         
@@ -88,6 +122,16 @@ class Thread_socket(threading.Thread):
 
     def run(self):
         while self.run_flag:
+            if self._cancel_exchange is not None:
+                token = self._cancel_exchange
+                self._cancel_exchange = None
+                if self.stored_send_btn is token:
+                    self.last_send_msg_id = self.this_msg_id
+                    self.feedback_state = 0
+                    self.stored_send_btn = None
+                    self.stored_send_bytes = None
+                    self.send_step = 0
+                    token.event.set()
             if self.is_soft_reset:
                 self.bytes_size = self.shadow_bytes_size
                 self.cut_bytes_size = self.shadow_cut_bytes_size
@@ -114,7 +158,10 @@ class Thread_socket(threading.Thread):
                 continue
 
             try:
-                tmp_data, _ = self.socket.recvfrom(self.bytes_size + self.lazy_bytes_size)
+                # Leave one extra byte so an oversized datagram cannot look valid
+                # after recvfrom truncation. The v2 fields stay in the 1440-byte
+                # fast region; the 32-byte response tail is unchanged.
+                tmp_data, _ = self.socket.recvfrom(self.bytes_size + self.lazy_bytes_size + 1)
                 # print(len(tmp_data))
             except socket.timeout:
                 tmp_net_if_addrs = psutil.net_if_addrs().values()
@@ -130,6 +177,18 @@ class Thread_socket(threading.Thread):
                 print(e)
                 pass
             else:
+                expected_size = self.bytes_size + self.lazy_bytes_size
+                if len(tmp_data) != expected_size:
+                    self.invalid_length_packets += 1
+                    if self.invalid_length_packets <= 3 or self.invalid_length_packets % 100 == 0:
+                        self.thread_signal.transport_signal.emit(
+                            f'UDP length {len(tmp_data)} != {expected_size}; '
+                            f'check CPU1/CM image and Linker format (invalid {self.invalid_length_packets})')
+                    continue
+                self.received_packets += 1
+                if self.received_packets == 1:
+                    self.thread_signal.transport_signal.emit(
+                        f'UDP connected: {expected_size} bytes per packet; checking format')
                 self.resend_cnt -= 1
                 # lazy区域放在尾部
                 self.buffer.append(tmp_data[0:self.bytes_size])
@@ -151,8 +210,12 @@ class Thread_socket(threading.Thread):
                     # 导致收不到消息
                     self.last_send_msg_id = self.this_msg_id
                     tmp_feedback_info = dict(lazy = self.lazy_data, btn_obj = self.stored_send_btn)
-
-                    self.thread_signal.feedback_signal.emit(tmp_feedback_info)
+                    if isinstance(self.stored_send_btn, VariableExchange):
+                        if not self.stored_send_btn.cancelled:
+                            self.stored_send_btn.reply = self.lazy_data
+                        self.stored_send_btn.event.set()
+                    else:
+                        self.thread_signal.feedback_signal.emit(tmp_feedback_info)
                     self.lazy_data = None
                     # 更新标志位使下一段消息可以被发送
                     self.feedback_state = 0
@@ -163,20 +226,33 @@ class Thread_socket(threading.Thread):
                     while True:
                         tmp_msg_info: dict = self.send_bytes.popleft()
                         if 'send_obj' in tmp_msg_info.keys() and 'msg' in tmp_msg_info.keys():
+                            if isinstance(tmp_msg_info['send_obj'], VariableExchange) and tmp_msg_info['send_obj'].cancelled:
+                                tmp_msg_info['send_obj'].event.set()
+                                continue
                             self.stored_send_bytes = tmp_msg_info['msg']
                             self.stored_send_btn = tmp_msg_info['send_obj']
                             break
                 except IndexError:
                     # 没有更多的发送指令了，因此发送全部结束
-                    # self.send_step = 0 #有竞争冒险，待调整
+                    # Clear in the owner thread before notifying Qt. Otherwise
+                    # repeated queued signals can clear a later PID command.
+                    self.send_step = 0
                     self.thread_signal.send_finish_signal.emit()
                 else:
+                    if isinstance(self.stored_send_btn, VariableExchange) and self.stored_send_btn.cancelled:
+                        self.stored_send_btn.event.set()
+                        self.stored_send_btn = None
+                        self.stored_send_bytes = None
+                        self.feedback_state = 0
+                        continue
                     self.feedback_state = 1
                     self.this_msg_id = self.send_msg_id
                     self.socket.sendto(struct.pack('<h', self.send_msg_id) + self.stored_send_bytes, 
                                         (self.remote_ip, self.remote_port))
                     self.send_msg_id = (self.send_msg_id + 1) % 1000
-            elif self.last_send_msg_id != self.this_msg_id and self.resend_cnt < 1:
+            elif (self.last_send_msg_id != self.this_msg_id and self.resend_cnt < 1
+                  and not (isinstance(self.stored_send_btn, VariableExchange)
+                           and self.stored_send_btn.cancelled)):
                 # 避免意外发生的丢包导致丢失查询指令，重新发送
                 self.resend_cnt = 1000
                 self.this_msg_id = self.send_msg_id
@@ -242,6 +318,8 @@ class Thread_publisher(threading.Thread):
         self.tmp_last_time = -1
 
         self.stored_np_array = None
+        self.format_status_reported = False
+        self.protocol_v2_verified = False
 
     def run(self):
         while self.run_flag:
@@ -250,13 +328,33 @@ class Thread_publisher(threading.Thread):
             except IndexError:
                 pass
             else:
-                unpack_data = struct.unpack(self.unpack_format, tmp_bytes)
+                try:
+                    unpack_data = struct.unpack(self.unpack_format, tmp_bytes)
+                except struct.error as exc:
+                    self.thread_socket.thread_signal.transport_signal.emit(
+                        f'Linker unpack failed: {exc}; check selected .formats.c')
+                    continue
                 if self.column_num < 1:
                     # 设置不处理任何快速内存区域的数据
                     time.sleep(0)
                     continue
 
                 np_data = np.array(unpack_data).reshape(self.pack_sample_num, self.column_num)
+                if not self.format_status_reported:
+                    if 'capture_protocol_version' in self.tags:
+                        version_column = self.tags.index('capture_protocol_version')
+                        if not np.all(np_data[:, version_column] == 2):
+                            self.thread_socket.thread_signal.transport_signal.emit(
+                                'UDP received, but capture protocol version is not 2; '
+                                'check flashed CPU1 image and selected .formats.c')
+                        else:
+                            self.protocol_v2_verified = True
+                            self.thread_socket.thread_signal.transport_signal.emit(
+                                'UDP and capture protocol v2 decoded; Scope data available')
+                    else:
+                        self.thread_socket.thread_signal.transport_signal.emit(
+                            'UDP decoded with legacy format; select capture v2 format for 2-second capture')
+                    self.format_status_reported = True
 
                 tmp_time_list = []
                 tmp_num = 0

@@ -8,6 +8,7 @@ import datetime
 import collections
 
 from oscilloscope3 import Oscilloscope
+from bearing_panel import BearingPanel
 
 class Log_widget(QWidget):
     def __init__(self):
@@ -53,10 +54,11 @@ class Log_scope(QWidget):
         elif os.path.exists('./bin/ico/Scope.ico'):
             self.setWindowIcon(QIcon('./bin/ico/Scope.ico'))
 
-        tmp_config = {'window_x': 200,
-                      'window_y': 200,
-                      'window_width': 500,
-                      'window_height': 420,
+        mcp_mode = scope_config.get('source', 'mcp') == 'mcp'
+        tmp_config = {'window_x': 100 if mcp_mode else 200,
+                      'window_y': 50 if mcp_mode else 200,
+                      'window_width': 800 if mcp_mode else 500,
+                      'window_height': 650 if mcp_mode else 420,
                       'title': '示波器'}
         
         tmp_config.update(scope_config)
@@ -84,6 +86,14 @@ class Log_scope(QWidget):
         try:
             self.scope = Oscilloscope(scope_config)
             self.tabs.insertTab(0, self.scope, 'Scope')
+            if scope_config.get('source', 'mcp') == 'mcp':
+                self.bearing_panel = BearingPanel(
+                    self.scope,
+                    duration_seconds=float(scope_config.get('capture_seconds', 2.0)),
+                    sample_rate_hz=float(scope_config.get('sample_rate_hz', 20000)),
+                    parent=self,
+                )
+                self.tabs.insertTab(1, self.bearing_panel, '轴承状态 / PID / 采集')
             self.switch_tab(0)
         except BaseException as e:
             print(e)

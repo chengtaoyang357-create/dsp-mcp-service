@@ -74,6 +74,7 @@ class UdpTelemetryReceiver:
         self.sample_struct = struct.Struct(self.sample_format)
         self.stale_after_seconds = float(settings["stale_after_seconds"])
         self.packet_bytes = self.sync_bytes + self.tail_bytes
+        self.transport = "udp"
 
         if not self.sample_format.startswith("<"):
             raise RuntimeError("sample_data_format must use the Linker little-endian '<' prefix")
@@ -90,6 +91,9 @@ class UdpTelemetryReceiver:
         self._stop_event = threading.Event()
         self._latest = None
         self._scope_sample_window = deque(maxlen=SCOPE_SAMPLE_WINDOW_CAPACITY)
+        # Parallel host-receive metadata, used only by the new analysis path.
+        # Preserve the existing Scope window and its public response shape.
+        self._scope_receive_metadata = deque(maxlen=SCOPE_SAMPLE_WINDOW_CAPACITY)
         self._datagrams_received = 0
         self._valid_packets = 0
         self._invalid_packets = 0
@@ -174,10 +178,45 @@ class UdpTelemetryReceiver:
             self._thread.start()
 
         _configure_udp_logger().info(
-            "UDP receiver start requested; bind=%s:%d expected_peer=%s:%d packet_bytes=%d",
-            self.bind_ip, self.bind_port, self.device_ip, self.device_port, self.packet_bytes,
+            "Telemetry receiver start requested; transport=%s endpoint=%s:%d expected_peer=%s:%d packet_bytes=%d",
+            self.transport, self.bind_ip, self.bind_port,
+            self.device_ip, self.device_port, self.packet_bytes,
         )
         self._log_diagnostics_if_due(force=True)
+
+    def analysis_window(self, max_samples: int = 2048) -> dict:
+        """Atomically capture only host-fresh samples, without sending UDP data."""
+        if type(max_samples) is not int or not 32 <= max_samples <= 5000:
+            raise ValueError("max_samples must be an integer between 32 and 5000")
+        with self._lock:
+            now = time.monotonic()
+            diagnostic = self._diagnostics_locked(now)
+            if diagnostic["state"] != "valid_data_fresh":
+                return {"status": "error", "state": diagnostic["state"],
+                        "error": "No fresh valid UDP waveform is available", "data": None}
+            rows = list(self._scope_sample_window)[-max_samples:]
+            metadata = list(self._scope_receive_metadata)[-max_samples:]
+            if len(rows) != len(metadata):
+                return {"status": "error", "state": "metadata_unavailable",
+                        "error": "Waveform receive metadata is incomplete", "data": None}
+            fresh = [(row, meta) for row, meta in zip(rows, metadata)
+                     if 0 <= now - meta[0] <= self.stale_after_seconds]
+        if len(fresh) < 32:
+            return {"status": "error", "state": "insufficient_samples",
+                    "error": f"Need at least 32 host-fresh samples; have {len(fresh)}", "data": None}
+        return {
+            "status": "success", "state": "valid_data_fresh",
+            "sample_count": len(fresh),
+            "columns": {name: [row[i] for row, _ in fresh]
+                        for i, name in enumerate(self.sample_fields)
+                        if name in ("pwm_cnt", "disp_x1", "disp_y1", "disp_x2", "disp_y2", "disp_z")},
+            "first_host_received_at": fresh[0][1][1],
+            "last_host_received_at": fresh[-1][1][1],
+            "oldest_host_age_seconds": now - fresh[0][1][0],
+            "newest_host_age_seconds": now - fresh[-1][1][0],
+            "host_freshness_limit_seconds": self.stale_after_seconds,
+            "valid_packets_at_capture": diagnostic["valid_packets"],
+        }
 
     def _diagnostics_locked(self, now: float) -> dict:
         latest = self._latest
@@ -201,6 +240,7 @@ class UdpTelemetryReceiver:
 
         return {
             "state": state,
+            "transport": self.transport,
             "receiver_started": self._started,
             "socket_bound": self._socket_bound,
             "bind_ip": self.bind_ip,
@@ -246,9 +286,9 @@ class UdpTelemetryReceiver:
                 "socket_bind_failed", "receive_error", "invalid_packets_only"
             ) else logger.info
             log_method(
-                "UDP receiver state=%s bound=%s bind=%s:%s datagrams=%d valid=%d invalid=%d "
+                "Telemetry receiver transport=%s state=%s bound=%s endpoint=%s:%s datagrams=%d valid=%d invalid=%d "
                 "last_valid_at=%s age_seconds=%s last_error=%s",
-                diagnostic["state"], diagnostic["socket_bound"],
+                diagnostic["transport"], diagnostic["state"], diagnostic["socket_bound"],
                 diagnostic["bind_ip"], diagnostic["bind_port"],
                 diagnostic["datagrams_received"], diagnostic["valid_packets"],
                 diagnostic["invalid_packets"], diagnostic["last_valid_data_at"],
@@ -295,6 +335,9 @@ class UdpTelemetryReceiver:
         with self._lock:
             self._valid_packets += 1
             self._scope_sample_window.extend(sample_rows)
+            self._scope_receive_metadata.extend(
+                [(received_monotonic, received_at)] * len(sample_rows)
+            )
             self._latest = {
                 **parsed,
                 "received_at": received_at,
@@ -413,6 +456,110 @@ class UdpTelemetryReceiver:
         return result
 
 
+class LinkerTelemetryReceiver(UdpTelemetryReceiver):
+    """Read Linker's existing local PUB stream without opening UDP 5530."""
+
+    def __init__(self, config: dict):
+        super().__init__(config)
+        self.transport = "linker_zmq"
+        self.linker_port = int(config["dsp_udp"].get("linker_port", 11037))
+        if not 1 <= self.linker_port <= 65535:
+            raise ValueError("linker_port must be between 1 and 65535")
+        self.bind_ip = "127.0.0.1"
+        self.bind_port = self.linker_port
+
+    def _handle_linker_columns(self, columns: dict) -> bool:
+        with self._lock:
+            self._datagrams_received += 1  # One Linker publication, not one UDP datagram.
+        if not isinstance(columns, dict):
+            self._reject_datagram("Linker publication is not a column dictionary")
+            return False
+        time_name = "pwm_cnt" if "pwm_cnt" in columns else "time"
+        try:
+            names = [time_name if field == "pwm_cnt" else field
+                     for field in self.sample_fields]
+            lengths = {len(columns[name]) for name in names}
+            if len(lengths) != 1 or not lengths or next(iter(lengths)) == 0:
+                raise ValueError("Linker columns have unequal or zero lengths")
+            samples = []
+            for row in zip(*(columns[name] for name in names)):
+                if not all(math.isfinite(float(value)) for value in row):
+                    raise ValueError("Linker publication contains non-finite telemetry")
+                tick = float(row[0])
+                if not 0 <= tick <= 0xFFFFFFFF or int(tick) != tick:
+                    raise ValueError("Linker publication has invalid pwm_cnt")
+                samples.append(dict(zip(self.sample_fields, (int(tick), *map(float, row[1:])))))
+        except (KeyError, TypeError, ValueError, OverflowError) as error:
+            self._reject_datagram(f"invalid Linker publication: {error}")
+            return False
+
+        received_at = _utc_now()
+        received_monotonic = time.monotonic()
+        sample_rows = [tuple(sample[field] for field in self.sample_fields)
+                       for sample in samples]
+        with self._lock:
+            self._valid_packets += 1
+            self._scope_sample_window.extend(sample_rows)
+            self._scope_receive_metadata.extend(
+                [(received_monotonic, received_at)] * len(sample_rows)
+            )
+            self._latest = {
+                "samples": samples,
+                "feedback_id": None,
+                "received_at": received_at,
+                "received_monotonic": received_monotonic,
+                "source_ip": "127.0.0.1",
+                "source_port": self.linker_port,
+                "packet_bytes": None,
+            }
+        self._log_diagnostics_if_due()
+        return True
+
+    def _receive_loop(self) -> None:
+        context = None
+        subscriber = None
+        try:
+            import zmq
+            context = zmq.Context()
+            subscriber = context.socket(zmq.SUB)
+            subscriber.setsockopt(zmq.SUBSCRIBE, b"")
+            subscriber.setsockopt(zmq.RCVTIMEO, 500)
+            subscriber.connect(f"tcp://localhost:{self.linker_port}")
+            with self._lock:
+                self._socket_bound = True
+            self._log_diagnostics_if_due()
+            while not self._stop_event.is_set():
+                try:
+                    columns = subscriber.recv_pyobj()
+                except zmq.Again:
+                    self._log_diagnostics_if_due()
+                    continue
+                self._handle_linker_columns(columns)
+        except Exception as error:
+            with self._lock:
+                self._socket_error = f"Linker subscriber failed: {error}"
+                self._socket_error_kind = "receive_error"
+                self._last_error_reason = self._socket_error
+            self._log_diagnostics_if_due()
+        finally:
+            with self._lock:
+                self._socket_bound = False
+                if self._stop_event.is_set():
+                    self._stopped = True
+            self._log_diagnostics_if_due()
+            if subscriber is not None:
+                subscriber.close(0)
+            if context is not None:
+                context.term()
+
+    def snapshot(self, start: bool = True) -> dict:
+        result = super().snapshot(start=start)
+        result["transport"] = "linker_zmq"
+        if "error" in result:
+            result["error"] = result["error"].replace("UDP", "Linker")
+        return result
+
+
 _receiver_lock = threading.Lock()
 _receiver = None
 _receiver_config_signature = None
@@ -425,7 +572,9 @@ def _get_udp_receiver(config: dict) -> UdpTelemetryReceiver:
     with _receiver_lock:
         if _receiver is None or signature != _receiver_config_signature:
             old_receiver = _receiver
-            _receiver = UdpTelemetryReceiver(config)
+            receiver_class = (LinkerTelemetryReceiver if settings.get("transport") == "linker_zmq"
+                              else UdpTelemetryReceiver)
+            _receiver = receiver_class(config)
             _receiver_config_signature = signature
             if old_receiver is not None:
                 old_receiver.stop()
@@ -473,6 +622,16 @@ def get_udp_scope_window(fields: list[str], max_samples: int = 5000) -> dict:
     return receiver.scope_sample_window(fields, max_samples)
 
 
+def get_udp_analysis_window(max_samples: int = 2048) -> dict:
+    """Read analysis input from the same receiver used by the existing tools."""
+    config = load_config()
+    if config["mode"] != "udp":
+        raise RuntimeError("Waveform analysis requires UDP mode; no simulated fallback")
+    receiver = _get_udp_receiver(config)
+    receiver.start()
+    return receiver.analysis_window(max_samples)
+
+
 def get_dsp_status() -> dict:
     config = load_config()
     if config["mode"] == "simulated":
@@ -493,9 +652,11 @@ def get_dsp_status() -> dict:
         "connected": connected,
         "status": "normal" if connected else snapshot.get("state", "error"),
         "receiver_state": snapshot.get("state", "configuration_error"),
+        "transport": snapshot.get("transport", config.get("dsp_udp", {}).get("transport", "udp")),
         "timestamp": snapshot.get("received_at") or snapshot.get("data", {}).get("received_at"),
         "timestamp_semantics": (
-            "host UDP receive time; firmware packet has no confirmed device timestamp"
+            ("host Linker publication receive time" if config.get("dsp_udp", {}).get("transport") == "linker_zmq"
+             else "host UDP receive time") + "; firmware packet has no confirmed device timestamp"
             if snapshot.get("received_at") or snapshot.get("data", {}).get("received_at")
             else "no valid telemetry timestamp available"
         ),
@@ -592,7 +753,10 @@ def get_displacement_data() -> dict:
         "values": {name: latest_sample[name] for name in names},
         "unit": None, "unit_confirmed": False,
         "timestamp": snapshot["data"]["received_at"],
-        "timestamp_semantics": "host UDP receive time; sample time is not encoded in confirmed format",
+        "timestamp_semantics": (
+            "host Linker publication receive time" if config.get("dsp_udp", {}).get("transport") == "linker_zmq"
+            else "host UDP receive time; sample time is not encoded in confirmed format"
+        ),
         "status": "success", "simulated": False, "source": _source(config),
         "raw_fields": {name: latest_sample[name] for name in names},
     }

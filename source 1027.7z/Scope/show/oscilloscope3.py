@@ -65,8 +65,7 @@ def parse_mcp_scope_response(payload, x_tags, y_tags):
         fields = set().union(*(sample.keys() for sample in samples))
         columns = {
             field: [sample.get(field) for sample in samples]
-            for field in set(x_tags) | set(y_tags)
-            if field in fields
+            for field in fields
         }
         received_at = telemetry.get("received_at")
         legacy_window = True
@@ -80,7 +79,7 @@ def parse_mcp_scope_response(payload, x_tags, y_tags):
 
     converted = {}
     lengths = set()
-    for field in required:
+    for field in columns:
         values = columns[field]
         if not isinstance(values, list):
             raise ValueError(f"DSP field {field} is not an array")
@@ -177,6 +176,8 @@ class MCPPollingWorker(QThread):
 
 class Oscilloscope(QWidget):
     update_curve_signal = QtSignal(name ='update_curve')
+    snapshot_accepted = QtSignal(object)
+    snapshot_failed = QtSignal(str)
 
     def __init__(self, input_config = dict()):
         super(Oscilloscope, self).__init__()
@@ -207,6 +208,7 @@ class Oscilloscope(QWidget):
         self._last_mcp_packet_at = None
         self._mcp_columns = {}
         self._legacy_api = False
+        self.capture_polling = False
         self._reader_stop = threading.Event()
         self.mcp_worker = None
         self.thread_test_auto_data = None
@@ -306,7 +308,7 @@ class Oscilloscope(QWidget):
         if self.source == 'mcp':
             fields = sorted(self.target_tags_x | set(self.target_tags_y))
             self.mcp_worker = MCPPollingWorker(
-                self.default_config['api_url'], fields, self.max_points,
+                self.default_config['api_url'], fields, min(self.max_points, 5000),
                 interval_ms=int(self.default_config['refresh_ms']), parent=self,
             )
             self.mcp_worker.snapshot_received.connect(self.handle_mcp_snapshot)
@@ -320,12 +322,26 @@ class Oscilloscope(QWidget):
             self.thread_test_auto_data.daemon = True
             self.thread_test_auto_data.start()
 
+    def set_capture_polling(self, capturing):
+        """Widen the existing read-only poll only during a verified capture."""
+        self.capture_polling = bool(capturing)
+        if self.mcp_worker is None:
+            return
+        fields = self.target_tags_x | set(self.target_tags_y)
+        if self.capture_polling:
+            fields = fields | {'pwm_cnt', 'disp_x1', 'disp_y1',
+                               'disp_x2', 'disp_y2', 'disp_z'}
+        self.mcp_worker.update_request(sorted(fields),
+                                       5000 if self.capture_polling else
+                                       min(self.max_points, 5000))
+
     def _clear_mcp_display(self, message):
         self._mcp_columns = {}
         self._last_mcp_packet_at = None
         for curve in self.curves:
             curve.setData([], [])
         self.status_label.setText(message)
+        self.snapshot_failed.emit(message)
 
     def handle_mcp_snapshot(self, payload):
         """Receive a worker result on the GUI thread and update only real UDP samples."""
@@ -353,6 +369,7 @@ class Oscilloscope(QWidget):
 
         self._last_mcp_packet_at = received_at
         self._mcp_columns = parsed['columns']
+        self.snapshot_accepted.emit(parsed)
         self._legacy_api = bool(payload.get('legacy_api'))
         source_label = "兼容 API（最新 UDP 包）" if self._legacy_api else "MCP UDP 窗口"
         status = (
@@ -491,6 +508,10 @@ class Oscilloscope(QWidget):
             if x_values is None or y_values is None or len(x_values) != len(y_values):
                 self._clear_mcp_display(f"遥测字段不匹配：{x_tag}~{tag}")
                 return
+            # Capture consumes the full requested snapshot; the live display
+            # keeps its existing user-selected point limit.
+            x_values = x_values[-self.max_points:]
+            y_values = y_values[-self.max_points:]
 
             raw_x_array = np.asarray(x_values, dtype=np.float64)
             x_array = np.asarray(x_values, dtype=np.float64)
@@ -531,7 +552,8 @@ class Oscilloscope(QWidget):
 
         if len(plot_x_values) > 1 and plot_x_values[-1] > plot_x_values[0]:
             self.plots.setXRange(float(plot_x_values[0]), float(plot_x_values[-1]), padding=0.02)
-        self.plots.enableAutoRange(axis=pg.ViewBox.YAxis, enable=True)
+        for plot in self.mcp_plots:
+            plot.enableAutoRange(axis=pg.ViewBox.YAxis, enable=True)
 
     def init_gui(self):
         '主界面初始化'
@@ -594,6 +616,8 @@ class Oscilloscope(QWidget):
         verticalLayout.addWidget(self.status_label)
 
         scope_widget = pg.GraphicsLayoutWidget(self.frame)
+        self.scope_widget = scope_widget
+        self.mcp_plots = []
 
         verticalLayout.addWidget(scope_widget)
         self.plots = scope_widget.addPlot()
@@ -673,6 +697,30 @@ class Oscilloscope(QWidget):
 
     def re_gen_curves(self):
         '重新生成曲线'
+        if self.source == 'mcp':
+            # Each channel needs its own Y scale: the raw displacement baselines
+            # differ far more than the variations that Scope is meant to show.
+            self.scope_widget.clear()
+            self.curves.clear()
+            self.mcp_plots.clear()
+            for index, tag in enumerate(self.target_tags_y):
+                plot = self.scope_widget.addPlot(row=index, col=0)
+                if self.mcp_plots:
+                    plot.setXLink(self.mcp_plots[0])
+                plot.setLabel('left', tag)
+                if index == len(self.target_tags_y) - 1:
+                    plot.setLabel('bottom', 'DSP sample counter (pwm_cnt)')
+                plot.showGrid(x=True, y=True)
+                plot.enableAutoRange()
+                curve = plot.plot(pen=self.colors[index % len(self.colors)], name=tag)
+                curve.setClipToView(True)
+                curve.setDownsampling(auto=True, method='peak')
+                self.mcp_plots.append(plot)
+                self.curves.append(curve)
+            if self.mcp_plots:
+                self.plots = self.mcp_plots[0]
+            return
+
         origin_curves_num = len(self.curves)
 
         #此处加锁，避免这时更新曲线
@@ -783,8 +831,7 @@ class Oscilloscope(QWidget):
             self.set_pause_state(tmp_pause_state)
             # self.is_pause = tmp_pause_state
             if self.mcp_worker is not None:
-                fields = sorted(self.target_tags_x | set(self.target_tags_y))
-                self.mcp_worker.update_request(fields, self.max_points)
+                self.set_capture_polling(self.capture_polling)
 
 
     def btn_expand_click(self):

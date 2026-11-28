@@ -112,3 +112,52 @@ def test_scope_gui_updates_curves_and_clears_them_when_data_stale(monkeypatch):
     finally:
         scope.close()
         app.processEvents()
+
+
+def test_scope_channels_use_independent_y_scales(monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(SCOPE_MODULE.MCPPollingWorker, "start", lambda self: None)
+    scope = SCOPE_MODULE.Oscilloscope({"tags": "pwm_cnt~disp_x1;pwm_cnt~disp_y1"})
+    try:
+        scope.show()
+        scope.handle_mcp_snapshot(_scope_response({
+            "columns": {
+                "pwm_cnt": [100, 101, 102],
+                "disp_x1": [1.0, 2.0, 1.0],
+                "disp_y1": [200.0, 201.0, 200.0],
+            }
+        }))
+        app.processEvents()
+
+        assert len(scope.mcp_plots) == 2
+        assert scope.mcp_plots[0].viewRange()[1][1] < 100
+        assert scope.mcp_plots[1].viewRange()[1][0] > 100
+        assert scope.curves[0].yData.tolist() == [1.0, 2.0, 1.0]
+        assert scope.curves[1].yData.tolist() == [200.0, 201.0, 200.0]
+    finally:
+        scope.close()
+        app.processEvents()
+
+
+def test_capture_snapshot_does_not_expand_live_display_point_limit(monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(SCOPE_MODULE.MCPPollingWorker, "start", lambda self: None)
+    scope = SCOPE_MODULE.Oscilloscope({"tags": "pwm_cnt~disp_x1", "len": "20"})
+    try:
+        counters = list(range(30))
+        response = _scope_response({"columns": {
+            "pwm_cnt": counters, "disp_x1": [float(x) for x in counters],
+        }})
+        accepted = []
+        scope.snapshot_accepted.connect(accepted.append)
+        scope.handle_mcp_snapshot(response)
+        assert accepted[0]["sample_count"] == 30
+        assert len(scope.curves[0].xData) == 20
+        assert scope.curves[0].xData[0] == 10
+    finally:
+        scope.close()
+        app.processEvents()

@@ -22,6 +22,7 @@ from data_format_parser import Data_format_parser
 from variable_parser import Variable_parser, Variable_info
 from map_parser import Map_parser
 from auto_ip_detect import Thread_local_ip_detector
+from pid_bridge import LinkerPidBridge
 
 class VarPushButton(QPushButton):
     def __init__(self, parent, info: Variable_info):
@@ -34,6 +35,7 @@ class Control_panel(QWidget):
 
     def __init__(self):
         super(Control_panel, self).__init__()
+        self.pid_transaction_active = threading.Event()
 
         self.is_com_reload = True
 
@@ -96,12 +98,17 @@ class Control_panel(QWidget):
         self.timer_thread_create = QTimer(self)
         self.timer_thread_create.setSingleShot(True)
         self.timer_thread_create.timeout.connect(self.restart_thread)
+        self.pid_bridge = LinkerPidBridge(self)
+        QApplication.instance().aboutToQuit.connect(self.pid_bridge.close)
 
         
         # self.reload_all()
 
 
     def reload_all(self):
+        if self.pid_transaction_active.is_set():
+            print('PID transaction in progress; Linker reload blocked')
+            return
         # 停止自动刷新
         self.btn_auto_refresh_toggled(False)
         self.btn_auto_refresh.setChecked(False)
@@ -158,6 +165,9 @@ class Control_panel(QWidget):
 
 
     def restart_thread(self):
+        if self.pid_transaction_active.is_set():
+            self.timer_thread_create.start(500)
+            return
         self.is_com_reload = True
         print('正在尝试建立通讯, 请稍候……')
         self.socket_create_signal.emit(1)
@@ -216,6 +226,7 @@ class Control_panel(QWidget):
 
                 self.thread_socket.thread_signal.send_finish_signal.connect(self.send_finish)
                 self.thread_socket.thread_signal.feedback_signal.connect(self.received_feedback_msg)
+                self.thread_socket.thread_signal.transport_signal.connect(self.update_transport_status)
             else:
                 # 重置接收数据长度等
                 if hasattr(self, 'thread_socket') and self.thread_socket != None:
@@ -254,6 +265,7 @@ class Control_panel(QWidget):
         self.setGeometry(200, 200, 500, 700)
         self.setWindowTitle("Linker")
         self.gridLayout = QGridLayout(self)
+        self.transport_status = QLabel(self, text='UDP: waiting for data')
 
         
         self.top_frame = QFrame(self)
@@ -362,8 +374,13 @@ class Control_panel(QWidget):
         self.gridLayout.addWidget(self.edit_config_file_path,6,0,1,1)
         self.gridLayout.addWidget(self.btn_save_config_file,6,1,1,1)
         self.gridLayout.addWidget(self.btn_sel_config_file,6,2,1,1)
+        self.gridLayout.addWidget(self.transport_status,7,0,1,3)
         
         self.setLayout(self.gridLayout)
+
+    def update_transport_status(self, message):
+        self.transport_status.setText(message)
+        print(message)
 
     def init_frame_gui(self):
         self.sub_btns_layout = QGridLayout(self.sub_btns_widget)
@@ -489,6 +506,9 @@ class Control_panel(QWidget):
 
 
     def click_btn_edit_var(self):
+        if self.pid_transaction_active.is_set():
+            print('PID transaction in progress; manual variable write blocked')
+            return
         if self.is_com_reload:
             print('正在重建通讯, 请稍候……')
             return
@@ -620,6 +640,8 @@ class Control_panel(QWidget):
             self.timer_auto_refresh.stop()
 
     def refresh_all_vars(self):
+        if self.pid_transaction_active.is_set():
+            return
         if self.is_com_reload:
             print('正在重建通讯, 请稍候……')
             return
@@ -672,7 +694,8 @@ class Control_panel(QWidget):
 
     def send_finish(self):
         self.set_all_var_btns_interactable(True)
-        self.thread_socket.send_step = 0
+        if not self.thread_socket.send_bytes and not self.thread_socket.feedback_state:
+            self.thread_socket.send_step = 0
         # self.btn_manual_refresh.setDisabled(False)
 
 

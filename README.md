@@ -4,6 +4,16 @@
 
 本项目为磁轴承实验平台提供只读 MCP 数据接入层。支持 MCP 的模型或客户端可以查询 DSP 状态、读取已映射的遥测字段，并查看 MCP 服务本地日志。MCP Server 使用 stdio；它不是可由第二个终端直接连接的 HTTP 服务。
 
+## 运行 Scope
+
+在项目根目录运行：
+
+```powershell
+& .\.venv\Scripts\python.exe "source 1027.7z\Scope\show\Scope.py"
+```
+
+[Scope.py](<source 1027.7z/Scope/show/Scope.py>) 在默认 MCP 模式下会使用现有的本地网页客户端；若 8765 端口没有客户端，它会自动启动只读 MCP 服务，并在窗口关闭时清理自己启动的服务。五路位移值分别绘图、共用采样计数横轴，每路独立缩放纵轴。界面只显示收到的有效 UDP 样本，不会补造波形。若仍无数据，请查看窗口中的状态文字及 `logs/dsp_service.log`，确认 UDP 数据持续到达且未被过滤。
+
 当前 `config.json` 为 `udp` 模式。最近一次真实接收尝试中，MCP 子进程成功绑定 UDP 接收端口，但在约 3 秒观察时间内收到 0 个数据报，状态为 `receive_timeout`。这不构成真实硬件联通证明。
 
 ## 功能和验证状态

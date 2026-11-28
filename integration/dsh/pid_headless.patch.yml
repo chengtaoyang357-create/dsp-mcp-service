@@ -1,0 +1,34 @@
+# One-shot PID review uses the configured DSH account without Web or hardware tools.
+# This overlay is applied only to `dsh headless`; it does not change the Web preset.
+- id: credentials
+  disabled: false
+- id: authorization
+  disabled: false
+- id: deepseek-account
+  disabled: false
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-working-directory
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent-list-agents
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      你是磁轴承四轴起始响应的只读分析助手。仅分析用户消息中的采集反馈和
+      已批准的约束，不调用工具，不控制设备，不写入参数。缺少可靠依据时
+      明确说明并拒绝生成数值。输出必须是一个 JSON 对象，不要 Markdown。

@@ -1,0 +1,29 @@
+# The RAM map must match the image loaded on CPU1 before any manual variable write.
+pid_kP_x1.type = "float32"
+pid_kI_x1.type = "float32"
+pid_kD_x1.type = "float32"
+pid_kP_y1.type = "float32"
+pid_kI_y1.type = "float32"
+pid_kD_y1.type = "float32"
+pid_kP_x2.type = "float32"
+pid_kI_x2.type = "float32"
+pid_kD_x2.type = "float32"
+pid_kP_y2.type = "float32"
+pid_kI_y2.type = "float32"
+pid_kD_y2.type = "float32"
+
+capture_id.type = "uint32"
+capture_start_tick.type = "uint32"
+capture_active.type = "uint16"
+amb_enable_mask.type = "uint16"
+
+control_flag.is_struct = true
+control_flag.parts.all.offset = 0
+control_flag.parts.all.type = "uint16"
+control_flag.parts.bit.is_struct = true
+control_flag.parts.bit.parts.xy1.type = "uint16"
+control_flag.parts.bit.parts.xy1.mask = 0b01
+control_flag.parts.bit.parts.xy2.type = "uint16"
+control_flag.parts.bit.parts.xy2.mask = 0b10
+control_flag.parts.bit.parts.z.type = "uint16"
+control_flag.parts.bit.parts.z.mask = 0b100

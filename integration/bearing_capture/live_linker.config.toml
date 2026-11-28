@@ -1,0 +1,11 @@
+format_file_path = "source 1027.7z/Linker/recv/cpu1_capture_v2.formats.c"
+var_file_path = "integration/bearing_capture/live_linker.var.toml"
+map_file_path = "test_dual_double_ADC/test_dual_double_ADC/dual_cpu1_719_28388/RAM/cpu1.map"
+
+local_ip = "169.254.115.90"
+local_port = 5530
+remote_ip = "192.168.2.22"
+remote_port = 6600
+broadcast_port = 11037
+lazy_bytes_num = 32
+pub_pack_cnt = 20

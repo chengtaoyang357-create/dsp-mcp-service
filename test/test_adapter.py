@@ -1,8 +1,11 @@
 
 import io
+import json
 import logging
 import struct
+import sys
 import time
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -62,6 +65,85 @@ def test_recent_logs():
 
 def _make_receiver():
     return UdpTelemetryReceiver(load_config())
+
+
+def test_linker_transport_uses_existing_publication_without_udp_bind(monkeypatch):
+    config = load_config()
+    config["dsp_udp"]["transport"] = "linker_zmq"
+    receiver = adapter.LinkerTelemetryReceiver(config)
+    _mark_bound(receiver)
+    monkeypatch.setattr(receiver, "_log_diagnostics_if_due", lambda force=False: None)
+
+    fields = receiver.sample_fields
+    values = {name: [float(index + 1)] for index, name in enumerate(fields)}
+    values.pop("pwm_cnt")
+    values["time"] = [1234]
+    assert receiver._handle_linker_columns(values)
+    result = receiver.snapshot(start=False)
+    assert result["transport"] == "linker_zmq"
+    assert result["data"]["samples"][0]["pwm_cnt"] == 1234
+    assert receiver.scope_sample_window(["disp_x1"])["sample_count"] == 1
+    assert receiver._socket is None
+
+    values.pop("disp_x1")
+    assert not receiver._handle_linker_columns(values)
+    assert receiver.diagnostics()["invalid_packets"] == 1
+
+
+def test_linker_subscriber_receive_loop_never_binds_udp(monkeypatch):
+    config = load_config()
+    config["dsp_udp"]["transport"] = "linker_zmq"
+    receiver = adapter.LinkerTelemetryReceiver(config)
+    monkeypatch.setattr(receiver, "_log_diagnostics_if_due", lambda force=False: None)
+    monkeypatch.setattr(adapter.socket, "socket", lambda *_args: pytest.fail("UDP opened"))
+    values = {name: [1.0] for name in receiver.sample_fields if name != "pwm_cnt"}
+    values["time"] = [42]
+
+    class FakeSubscriber:
+        def setsockopt(self, *_args):
+            pass
+
+        def connect(self, address):
+            assert address == "tcp://localhost:11037"
+
+        def recv_pyobj(self):
+            receiver._stop_event.set()
+            return values
+
+        def close(self, _linger):
+            pass
+
+    subscriber = FakeSubscriber()
+    context = SimpleNamespace(socket=lambda _kind: subscriber, term=lambda: None)
+    monkeypatch.setitem(sys.modules, "zmq", SimpleNamespace(
+        Context=lambda: context, SUB=1, SUBSCRIBE=2, RCVTIMEO=3,
+        Again=type("Again", (Exception,), {})))
+
+    receiver._receive_loop()
+    assert receiver._latest["samples"][0]["pwm_cnt"] == 42
+    assert receiver._valid_packets == 1
+
+
+def test_original_displacement_reader_uses_linker_cache(monkeypatch):
+    config = load_config()
+    config["dsp_udp"]["transport"] = "linker_zmq"
+    receiver = adapter.LinkerTelemetryReceiver(config)
+    _mark_bound(receiver)
+    monkeypatch.setattr(receiver, "_log_diagnostics_if_due", lambda force=False: None)
+    columns = {name: [float(index)] for index, name in enumerate(receiver.sample_fields)
+               if name != "pwm_cnt"}
+    columns["time"] = [2026]
+    assert receiver._handle_linker_columns(columns)
+    monkeypatch.setattr(adapter, "load_config", lambda: config)
+    monkeypatch.setattr(adapter, "_receiver", receiver)
+    monkeypatch.setattr(adapter, "_receiver_config_signature",
+                        json.dumps(config["dsp_udp"], sort_keys=True))
+
+    result = get_displacement_data()
+    assert result["status"] == "success"
+    assert result["values"]["disp_x1"] == receiver.sample_fields.index("disp_x1")
+    assert result["values"]["disp_z"] == receiver.sample_fields.index("disp_z")
+    assert "Linker" in result["timestamp_semantics"]
 
 
 def _make_udp_packet(first_float=1.0):

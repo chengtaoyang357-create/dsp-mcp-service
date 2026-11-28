@@ -28,6 +28,7 @@
 // enet
 #include "enet_pack.h"
 #include "enet_parser.h"
+#include "bearing_capture_v2/amb_capture.h"
 
 // runtime timer
 #include "runtime_timer.h"
@@ -161,7 +162,7 @@ typedef union {
     control_flag_bit_AMB bit;
 } control_flag_AMB;
 
-control_flag_AMB control_flag;
+volatile control_flag_AMB control_flag;
 
 // current PI end
 
@@ -309,7 +310,7 @@ void main(void)
 
 
     // enet初始化
-//     enet_init();
+     enet_init();
 
 
     // ipc清空
@@ -470,6 +471,7 @@ void main(void)
 
     // 状态控制标志位变量初始化
     control_flag.all = 0;
+    amb_capture_init((uint32_t)(EPWM_FREQUENCY * AMB_CAPTURE_SECONDS));
 
     // 电机控制标志变量初始化
     rotor_mode_remote.mode = 0;
@@ -675,6 +677,19 @@ float32_t fake_sine = 0, fake_out = 0, psgi_out;
 
 __interrupt void INT_myEPWM1_ISR(void)
 {
+    const uint16_t pair_request = amb_pair_toggle_request;
+    const uint16_t capture_was_active = capture_active;
+    if (pair_request != amb_pair_toggle_applied)
+    {
+        /* One manual request changes both existing radial position-loop bits.
+           A mixed state is normalized to both enabled; z is untouched. */
+        const uint16_t both_enabled = control_flag.bit.xy1 && control_flag.bit.xy2;
+        control_flag.bit.xy1 = both_enabled ? 0U : 1U;
+        control_flag.bit.xy2 = both_enabled ? 0U : 1U;
+        amb_pair_toggle_applied = pair_request;
+    }
+    uint16_t sampled_radial_mask = (control_flag.bit.xy1 ? AMB_CAPTURE_MASK_XY1 : 0U) |
+                                   (control_flag.bit.xy2 ? AMB_CAPTURE_MASK_XY2 : 0U);
 
     EALLOW;
     CPUTimer_stopTimer(myCPUTIMER0_BASE);
@@ -938,8 +953,23 @@ __interrupt void INT_myEPWM1_ISR(void)
     // DUMP_F32_INTO_BUFFER_MACRO(disp_z1, 32);
     // DUMP_F32_INTO_BUFFER_MACRO(disp_z2, 34);
 
-    ENET_WRITE_TX_BUFFER_INSIDE_TOP_MACRO;
     pwm_cnt += 1;
+    amb_capture_on_isr(pwm_cnt, sampled_radial_mask);
+    if (capture_was_active && !capture_active && capture_status == 2U)
+    {
+        /* The 2 s window ended. Disable only the two radial position loops.
+           The existing manual-current and protection paths remain unchanged;
+           this does not turn off the power stage or reset PID history. */
+        control_flag.bit.xy1 = 0U;
+        control_flag.bit.xy2 = 0U;
+        /* Reset both sides of the manual request handshake together.
+           Clearing only request would toggle the loops back on next ISR. */
+        amb_pair_toggle_request = 0U;
+        amb_pair_toggle_applied = 0U;
+        amb_capture_radial_disabled_after_completion();
+        sampled_radial_mask = 0U;
+    }
+    ENET_WRITE_TX_BUFFER_INSIDE_TOP_MACRO;
     // 以下这些内容大约需占用20kHz开关周期的25%
     dump_u32_into_buffer(pwm_cnt);
     dump_f32_into_buffer(rotor_speed_hz);
@@ -956,6 +986,7 @@ __interrupt void INT_myEPWM1_ISR(void)
     dump_f32_into_buffer(disp_x2);
     dump_f32_into_buffer(disp_y2);
     dump_f32_into_buffer(disp_z);
+    amb_capture_pack_sample();
 
     ENET_WRITE_TX_BUFFER_INSIDE_BOTTOM_MACRO;
 
@@ -970,7 +1001,7 @@ __interrupt void INT_myEPWM1_ISR(void)
 
     #define PSGI_OUT_I_THRESHOLD (3.0f)
 
-    if (control_flag.bit.xy1 == 0)
+    if ((sampled_radial_mask & AMB_CAPTURE_MASK_XY1) == 0U)
     {
         pi_a1.data.ref = ia1_ref;
         pi_c1.data.ref = ic1_ref;
@@ -999,7 +1030,7 @@ __interrupt void INT_myEPWM1_ISR(void)
 
     }
 
-    if (control_flag.bit.xy2 == 0)
+    if ((sampled_radial_mask & AMB_CAPTURE_MASK_XY2) == 0U)
     {
         pi_a3.data.ref = ia3_ref;
         pi_c3.data.ref = ic3_ref;

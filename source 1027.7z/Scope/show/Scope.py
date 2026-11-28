@@ -13,6 +13,7 @@
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtGui import QFont
 from Log_scope import Log_scope
+from scope_backend import ScopeBackend
 import argparse
 import sys
 import qdarktheme
@@ -31,6 +32,10 @@ if __name__ == '__main__':
                             help = 'MCP Web Client 本地地址')
     arg_parser.add_argument('--refresh_ms', type=int, default=200, \
                             help = 'MCP 数据轮询周期（毫秒），默认100')
+    arg_parser.add_argument('--capture_seconds', type=float, default=2.0,
+                            help='Verified-enable capture duration in seconds (default: 2.0)')
+    arg_parser.add_argument('--sample_rate_hz', type=float, default=20000,
+                            help='Nominal DSP pwm_cnt rate in Hz (default: 20000)')
     arg_parser.add_argument('--time_name', required = False, \
                             help = '时间变量的标签名称, 默认为time, 时间变量会自动对齐到0')
     arg_parser.add_argument('--refresh_count', required = False, \
@@ -78,6 +83,22 @@ if __name__ == '__main__':
         font.setBold(True)
         app.setFont(font)
 
+        backend = None
+        if init_config.get('source', 'mcp') == 'mcp':
+            backend = ScopeBackend(init_config.get('api_url', 'http://127.0.0.1:8765'))
+            backend.start()
+            app.aboutToQuit.connect(backend.stop)
+
         ex = Log_scope(init_config)
         ex.show()
+        if backend is not None:
+            from PySide6.QtCore import QTimer
+
+            def show_backend_error():
+                if backend.error and hasattr(ex, 'scope'):
+                    ex.scope._clear_mcp_display(backend.error)
+
+            error_timer = QTimer(ex)
+            error_timer.timeout.connect(show_backend_error)
+            error_timer.start(500)
         sys.exit(app.exec())

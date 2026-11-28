@@ -1,0 +1,83 @@
+diff --git a/test_dual_double_ADC/test_dual_double_ADC/dual_cpu1_719_28388/cpu1_basic.c b/test_dual_double_ADC/test_dual_double_ADC/dual_cpu1_719_28388/cpu1_basic.c
+index 1c08645..1f8b967 100644
+--- a/test_dual_double_ADC/test_dual_double_ADC/dual_cpu1_719_28388/cpu1_basic.c
++++ b/test_dual_double_ADC/test_dual_double_ADC/dual_cpu1_719_28388/cpu1_basic.c
+@@ -164 +164 @@ typedef union {
+-control_flag_AMB control_flag;
++volatile control_flag_AMB control_flag;
+@@ -312 +312 @@ void main(void)
+-     enet_init();
++     enet_init(); // capture v2 uses the existing ENET path
+@@ -652,0 +653,13 @@ uint32_t pwm_cnt = 0;
++// Capture v2 state; no control or protection action is performed here.
++#define AMB_CAPTURE_SECONDS (2.0f)
++#define AMB_CAPTURE_WINDOW_SAMPLES ((uint32_t)(EPWM_FREQUENCY * AMB_CAPTURE_SECONDS))
++volatile uint16_t capture_active = 0;       // 1 throughout the window
++volatile uint16_t amb_enable_mask = 0;      // bit0=xy1, bit1=xy2
++volatile uint16_t capture_status = 0;       // 0=idle,1=active,2=complete,3=interrupted
++volatile uint16_t capture_phase = 0;        // 0=same ISR,1=staged
++volatile uint32_t capture_id = 0;
++volatile uint32_t capture_start_tick = 0;
++volatile uint32_t xy1_enable_tick = 0;
++volatile uint32_t xy2_enable_tick = 0;
++const uint32_t capture_window_samples = AMB_CAPTURE_WINDOW_SAMPLES;
++static uint16_t previous_radial_mask = 0;
+@@ -677,0 +691,3 @@ __interrupt void INT_myEPWM1_ISR(void)
++    const uint16_t sampled_radial_mask = (control_flag.bit.xy1 ? 1U : 0U) |
++                                          (control_flag.bit.xy2 ? 2U : 0U);
++    amb_enable_mask = sampled_radial_mask;
+@@ -941 +957 @@ __interrupt void INT_myEPWM1_ISR(void)
+-    ENET_WRITE_TX_BUFFER_INSIDE_TOP_MACRO;
++    // Advance the time base on every ISR, even without CM/UDP connectivity.
+@@ -942,0 +959,28 @@ __interrupt void INT_myEPWM1_ISR(void)
++    if ((sampled_radial_mask & 1U) && !(previous_radial_mask & 1U))
++        xy1_enable_tick = pwm_cnt;
++    if ((sampled_radial_mask & 2U) && !(previous_radial_mask & 2U))
++        xy2_enable_tick = pwm_cnt;
++    if (capture_active)
++    {
++        if (sampled_radial_mask != 3U)
++        {
++            capture_active = 0;
++            capture_status = 3;
++        }
++        else if ((uint32_t)(pwm_cnt - capture_start_tick) >= capture_window_samples)
++        {
++            capture_active = 0;
++            capture_status = 2;
++        }
++    }
++    if (!capture_active && sampled_radial_mask == 3U && previous_radial_mask != 3U)
++    {
++        capture_id += 1;
++        if (capture_id == 0U) capture_id = 1U;
++        capture_start_tick = pwm_cnt;
++        capture_phase = (xy1_enable_tick == xy2_enable_tick) ? 0U : 1U;
++        capture_status = 1;
++        capture_active = 1;
++    }
++    previous_radial_mask = sampled_radial_mask;
++    ENET_WRITE_TX_BUFFER_INSIDE_TOP_MACRO;
+@@ -958,0 +1003,16 @@ __interrupt void INT_myEPWM1_ISR(void)
++    // The original 60-byte prefix and packet size remain unchanged.
++    dump_u32_into_buffer(capture_id);         // bytes 60-63
++    dump_u32_into_buffer(capture_start_tick); // bytes 64-67
++    dump_u16_into_buffer(capture_active);     // bytes 68-69
++    dump_u16_into_buffer(amb_enable_mask);    // bytes 70-71
++    dump_u32_into_buffer(xy1_enable_tick);    // bytes 72-75
++    dump_u32_into_buffer(xy2_enable_tick);    // bytes 76-79
++    dump_u16_into_buffer(capture_status);     // bytes 80-81
++    dump_u16_into_buffer(capture_phase);      // bytes 82-83
++    dump_u32_into_buffer(capture_window_samples); // bytes 84-87
++    // These globals become the controller coefficients later in this ISR.
++    dump_f32_into_buffer(pid_kP_x1); dump_f32_into_buffer(pid_kI_x1); dump_f32_into_buffer(pid_kD_x1);
++    dump_f32_into_buffer(pid_kP_y1); dump_f32_into_buffer(pid_kI_y1); dump_f32_into_buffer(pid_kD_y1);
++    dump_f32_into_buffer(pid_kP_x2); dump_f32_into_buffer(pid_kI_x2); dump_f32_into_buffer(pid_kD_x2);
++    dump_f32_into_buffer(pid_kP_y2); dump_f32_into_buffer(pid_kI_y2); dump_f32_into_buffer(pid_kD_y2);
++    dump_u16_into_buffer(2U); // protocol version, bytes 136-137
+@@ -973 +1033 @@ __interrupt void INT_myEPWM1_ISR(void)
+-    if (control_flag.bit.xy1 == 0)
++    if ((sampled_radial_mask & 1U) == 0U)
+@@ -1002 +1062 @@ __interrupt void INT_myEPWM1_ISR(void)
+-    if (control_flag.bit.xy2 == 0)
++    if ((sampled_radial_mask & 2U) == 0U)

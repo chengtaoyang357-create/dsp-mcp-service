@@ -1,0 +1,18 @@
+{
+  "mode": "offline_demo",
+  "approved_by": "无；仅断电软件演示，不代表实验负责人批准",
+  "displacement_calibration_confirmed": false,
+  "calibration_basis": "无真实位移标定；演示仅使用软件合成数据",
+  "gain_units_confirmed": false,
+  "gain_units": "无量纲合成测试值；真实位置环增益单位待确认",
+  "current_pid_readback_confirmed": false,
+  "allowed_adjustment_state": "仅本机内存模拟修改；真实设备写入始终禁用",
+  "rollback_procedure": "关闭并重启 Scope，离线模拟值恢复源码默认值；DSP 参数从未修改",
+  "trial_basis": "验证 DSH JSON → Scope 四轴预填 → 本机模拟修改和回读",
+  "bounds": {
+    "x1": {"Kp": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Ki": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Kd": {"min": 0.5, "max": 1.5, "max_step": 0.2}},
+    "y1": {"Kp": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Ki": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Kd": {"min": 0.5, "max": 1.5, "max_step": 0.2}},
+    "x2": {"Kp": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Ki": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Kd": {"min": 0.5, "max": 1.5, "max_step": 0.2}},
+    "y2": {"Kp": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Ki": {"min": 0.5, "max": 1.5, "max_step": 0.2}, "Kd": {"min": 0.5, "max": 1.5, "max_step": 0.2}}
+  }
+}

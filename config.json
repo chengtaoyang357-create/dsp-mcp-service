@@ -5,6 +5,8 @@
   "mode": "udp",
   "temperature_c": 32.5,
   "dsp_udp": {
+    "transport": "linker_zmq",
+    "linker_port": 11037,
     "device_ip": "192.168.2.22",
     "device_port": 6600,
     "bind_ip": "0.0.0.0",

@@ -4,11 +4,13 @@ from dsp_mcp_service.adapter import (
     get_displacement_data,
     get_dsp_status as get_adapter_dsp_status,
     get_udp_scope_window,
+    get_udp_analysis_window,
     get_simulated_temperature,
     start_udp_receiver_if_configured,
 )
 from dsp_mcp_service.log_tools import get_recent_logs
 from dsp_mcp_service.response import make_response
+from dsp_mcp_service.waveform_analysis import summarize_window
 
 
 server = MCPServer("DSP MCP Demo")
@@ -88,6 +90,7 @@ def get_dsp_status(
         "socket_bound": result.get("socket_bound"),
         "bind_ip": result.get("bind_ip"),
         "bind_port": result.get("bind_port"),
+        "bind_address_semantics": "local listening address only; 0.0.0.0 is NOT a device send destination",
         "datagrams_received": result.get("datagrams_received"),
         "valid_packets": result.get("valid_packets"),
         "invalid_packets": result.get("invalid_packets"),
@@ -95,6 +98,30 @@ def get_dsp_status(
         "last_error_reason": result.get("last_error_reason"),
     })
     return response
+
+
+@server.tool()
+def analyze_displacement_window(max_samples: int = 2048, preview_bins: int = 16) -> dict:
+    """Read and summarize a fresh five-channel UDP waveform for manual PID review.
+
+    Returns raw finite-window statistics and index-based min/max/mean envelopes,
+    not calibrated vibration metrics, frequency, stability diagnosis or PID gains.
+    No hardware writes. max_samples: 32..5000; preview_bins: 4..32.
+    """
+    try:
+        if type(preview_bins) is not int or not 4 <= preview_bins <= 32:
+            raise ValueError("preview_bins must be an integer between 4 and 32")
+        window = get_udp_analysis_window(max_samples)
+        if window.get("status") != "success":
+            return make_response(
+                status="error", simulated=False, source="dsp_udp",
+                error=window.get("error", "No fresh waveform available"),
+            ) | {"state": window.get("state"), "automatic_pid_write_supported": False}
+        return make_response(status="success", data=summarize_window(window, preview_bins),
+                             simulated=False, source="dsp_udp")
+    except Exception as error:
+        return make_response(status="error", simulated=False, source="dsp_udp",
+                             error=f"Waveform analysis unavailable: {error}")
 
 
 @server.tool()

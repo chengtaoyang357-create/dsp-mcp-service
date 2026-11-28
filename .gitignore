@@ -13,3 +13,13 @@ wheels/
 # Local runtime output and workstation settings
 *.log
 /settings.toml
+/.dsh/
+/.env
+/.env.*
+
+# Local capture runs, test output, and CCS build scratch files
+**/.pytest_tmp*/
+/integration/bearing_capture/live_runs/
+/integration/bearing_capture/test_output/
+/integration/bearing_capture/build_check_*/
+/integration/bearing_capture/compile_check_*/
