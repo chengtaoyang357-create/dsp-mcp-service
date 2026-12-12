@@ -1,5 +1,11 @@
 # CPU1 four-axis startup capture v2
 
+## 2026-12-09 模块调用更新
+
+最新时序、协议和人工验收见[联调交付报告](../../../../docs/bench_tuning_fixes_20261209.md)。主ISR入口调用`amb_capture_begin_isr()`锁存使能，位移采样及计数增加后调用`amb_capture_update_isr()`更新窗口，再调用`amb_capture_pack_fast_sample()`集中打包原60字节及采集/PID字段。底层`amb_capture_on_isr()`、`amb_capture_pack_sample()`留在模块内部调用；不要在主ISR再调用一遍。`control_flag`的原类型与定义迁入本模块，z位布局及控制语义保留，重建后须使用配套新map。
+
+默认完整40000点后，按现有约定复位xy1/xy2、request及applied；没有清空PID历史，也不等于断功率。本轮主文件和模块编译及离线链接通过，没有自动烧录或操作台架。下文保留早期集成说明，调用位置以本节与当前源码为准。
+
 This folder is CPU1 **source code**, compiled as part of the existing CCS project. It is not a standalone image to flash. Flash only a newly built, reviewed `cpu1.out` together with the matching CPU2/CM images required by the bench. Do not apply the older monolithic `integration/bearing_capture/dual_cpu1_capture.patch` on top of this integration; it implements the same feature a second time.
 
 ## Files and calls

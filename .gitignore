@@ -23,3 +23,6 @@ wheels/
 /integration/bearing_capture/test_output/
 /integration/bearing_capture/build_check_*/
 /integration/bearing_capture/compile_check_*/
+/integration/dsh/last_pid_write.json
+/integration/dsh/last_pid_write.json.tmp
+/.offline_compile_dec08/

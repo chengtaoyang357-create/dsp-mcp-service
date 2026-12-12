@@ -151,18 +151,8 @@ float32_t ic4_offset = -0.05, ia4_offset = 0.0125, ic3_offset = -0.13, ia3_offse
             ia5_offset = 0.004, ic5_offset = 0.088;
 float32_t d_test1=0.3,d_test2=0.2;
 
-typedef struct{
-    uint16_t xy1:1;
-    uint16_t xy2:1;
-    uint16_t z:1;
-} control_flag_bit_AMB;
-
-typedef union {
-    uint16_t all;
-    control_flag_bit_AMB bit;
-} control_flag_AMB;
-
-volatile control_flag_AMB control_flag;
+/* 使能类型及 extern 声明来自 bearing_capture_v2/amb_capture.h；
+   control_flag 只在 amb_capture.c 定义一次，此处不可重复定义。 */
 
 // current PI end
 
@@ -286,30 +276,30 @@ void main(void)
     // 初始化设备时钟与外设
     Device_init();
 
-    // sysconfig不生成clb时钟初始化代码
+    // sysconfig不生成clb时钟初始化代砄1�7
     init_clb_clk_200M();
 
-    // 解锁引脚配置并启用上拉电阻
+    // 解锁引脚配置并启用上拉电阄1�7
     Device_initGPIO();
 
-    // 初始化 PIE 并清除 PIE 寄存器，禁用CPU中断
+    // 初始匄1�7 PIE 并清附1�7 PIE 寄存器，禁用CPU中断
     Interrupt_initModule();
 
-    // 初始化 PIE 向量表并指向 shell Interrupt Service Routines (ISR)
+    // 初始匄1�7 PIE 向量表并指向 shell Interrupt Service Routines (ISR)
     Interrupt_initVectorTable();
 
-    // 禁用同步与 EPWM 时钟
+    // 禁用同步丄1�7 EPWM 时钟
     EALLOW;
     // SysCtl_disablePeripheral(SYSCTL_PERIPH_CLK_TBCLKSYNC);
     // 仅限多核器件
     SysCtl_disablePeripheral(SYSCTL_PERIPH_CLK_GTBCLKSYNC);
     EDIS; 
 
-    // 按 sysconfig 配置初始化设备
+    // 挄1�7 sysconfig 配置初始化设处1�7
     Board_init();
 
 
-    // enet初始化
+    // enet初始匄1�7
      enet_init();
 
 
@@ -340,7 +330,7 @@ void main(void)
     }
 
 
-    // 外部ADC初始化
+    // 外部ADC初始匄1�7
     #ifndef NOEXADC
         int16_t adc_init_status = 0;
 
@@ -361,7 +351,7 @@ void main(void)
 
     #endif
 
-    // 检查MRAM间通信和数据存储是否正常
+    // 棢�查MRAM间��信和数据存储是否正帄1�7
     mram_check(&mram_state, 0);
     if (mram_state != 0)
     {
@@ -377,7 +367,7 @@ void main(void)
     
 
 
-    // FSI初始化
+    // FSI初始匄1�7
     // FSI_resetRxModule(myBoardFSI0_FSIRX_BASE, FSI_RX_MAIN_CORE_RESET);
     // FSI_executeTxFlushSequence(myBoardFSI0_FSITX_BASE, 2);
     // DEVICE_DELAY_US(1);
@@ -445,7 +435,7 @@ void main(void)
                         tmp_max_pid_out, tmp_min_pid_out, tmp_PID_Ts, pid_f_c_z);
 
 
-    // 自动对中初始化
+    // 自动对中初始匄1�7
     init_center_controller_current(&ia1_ref, &ia2_ref, &ia3_ref, &ia4_ref, &ia5_ref,
                                     &ic1_ref, &ic2_ref, &ic3_ref, &ic4_ref, &ic5_ref,
                                     9, 9, 9, 9, 9, 9, 9, 9, 9, 9);
@@ -456,24 +446,24 @@ void main(void)
                                         &disp_z1_offset, &disp_z2_offset);
 
 
-    // PSGI初始化
+    // PSGI初始匄1�7
     init_psgi_controller(&psgi_x1, 20000);
     init_psgi_controller(&psgi_y1, 20000);
     init_psgi_controller(&psgi_x2, 20000);
     init_psgi_controller(&psgi_y2, 20000);
 
-    //IQ鉴相初始化
+    //IQ鉴相初始匄1�7
     init_current_phi(&IX1_PHI, alpha);
     init_current_phi(&IX2_PHI, alpha);
     init_current_phi(&IY1_PHI, alpha);
     init_current_phi(&IY2_PHI, alpha);
 
 
-    // 状态控制标志位变量初始化
+    // 状��控制标志位变量初始匄1�7
     control_flag.all = 0;
     amb_capture_init((uint32_t)(EPWM_FREQUENCY * AMB_CAPTURE_SECONDS));
 
-    // 电机控制标志变量初始化
+    // 电机控制标志变量初始匄1�7
     rotor_mode_remote.mode = 0;
     rotor_mode_remote.hz_ref = 0;
     rotor_mode_remote.id_ref = 0;
@@ -483,7 +473,7 @@ void main(void)
     set_global_sin_gen(&gsc, 25, 1.0/20000.0);
 
 
-    // 使能全局中断 (INTM) 与实时中断 (DBGM)
+    // 使能全局中断 (INTM) 与实时中斄1�7 (DBGM)
     EINT;
     ERTM;
 
@@ -525,7 +515,7 @@ void main(void)
         }
         
 
-        // 719 z轴参数自动切换
+        // 719 z轴参数自动切捄1�7
         if (control_flag.bit.z == 0)
         {
             if (pid_kP_z == pid_kP_z_step_2 && pid_kD_z == pid_kD_z_step_2)
@@ -631,7 +621,7 @@ void main(void)
             disp_offset_i = 0;
         }
 
-        // ENET慢速内存解析与赋值
+        // ENET慢��内存解析与赋��1�7
         enet_decode_rx_and_send_value();
 
     }
@@ -677,19 +667,8 @@ float32_t fake_sine = 0, fake_out = 0, psgi_out;
 
 __interrupt void INT_myEPWM1_ISR(void)
 {
-    const uint16_t pair_request = amb_pair_toggle_request;
-    const uint16_t capture_was_active = capture_active;
-    if (pair_request != amb_pair_toggle_applied)
-    {
-        /* One manual request changes both existing radial position-loop bits.
-           A mixed state is normalized to both enabled; z is untouched. */
-        const uint16_t both_enabled = control_flag.bit.xy1 && control_flag.bit.xy2;
-        control_flag.bit.xy1 = both_enabled ? 0U : 1U;
-        control_flag.bit.xy2 = both_enabled ? 0U : 1U;
-        amb_pair_toggle_applied = pair_request;
-    }
-    uint16_t sampled_radial_mask = (control_flag.bit.xy1 ? AMB_CAPTURE_MASK_XY1 : 0U) |
-                                   (control_flag.bit.xy2 ? AMB_CAPTURE_MASK_XY2 : 0U);
+    /* 锁存径向使能；手动和自动失能统一在采集模块复位位置 PID 状态。 */
+    uint16_t sampled_radial_mask = amb_capture_begin_isr();
 
     EALLOW;
     CPUTimer_stopTimer(myCPUTIMER0_BASE);
@@ -722,11 +701,11 @@ __interrupt void INT_myEPWM1_ISR(void)
     SET_DAC(0x01, (float32_t)(IY1_PHI.Cur_phi * 0.5));
 
     // 28388内置的ADC性能非常糟糕，会大幅降低悬浮精度，使用外部ADC
-    // 拷贝CLA内存中的数据到CPU中    
+    // 拷贝CLA内存中的数据到CPU丄1�7    
     memcpy(adc_all_channel_cla_shadow, adc_all_channel_cla, 16);
     memcpy(adc_all_channel_cla_shadow2, adc_all_channel_cla2, 16);
 
-    // 告知cpu2已拷贝完成
+    // 告知cpu2已拷贝完戄1�7
     if (READ_IPC_FLAG_CPUL_TO_CPUR(BIT_IPC30) != 0)
     {
         cpu2_adc_read_err++;
@@ -742,11 +721,11 @@ __interrupt void INT_myEPWM1_ISR(void)
     // 0.00007629395---1/(2^16)*5(V)
     // *0.01---/100(Omega/A) 输入电阻
     // *1000---*1000(A/mA)
-    // 未写出1*---LA 25 1mA输出对应1A输入
+    // 未写凄1�71*---LA 25 1mA输出对应1A输入
 
-    // 从排针侧往外看
-    // CM2249每个RJ45接口最左侧为端口8
-    // 从左往右依次为I0A I1A .... I7A I7B ... I1B I0B
+    // 从排针侧徢�外看
+    // CM2249每个RJ45接口朢�左侧为端叄1�78
+    // 从左徢�右依次为I0A I1A .... I7A I7B ... I1B I0B
     // 即左1 RJ45 1, 3, 4, 7 依次为I3A I2A I1A I0A
     // 即左2 RJ45 1, 3, 4, 7 依次为I7A I6A I5A I4A
     // 即左3 RJ45 1, 3, 4, 7 依次为I4B I5B I6B I7B
@@ -791,9 +770,9 @@ __interrupt void INT_myEPWM1_ISR(void)
 
     // 0.00007629395---1/(2^16)*5(V)
     // *0.01---/100(Omega/A) 输入电阻
-    // *0.1*1000(A/V)---XTR305电压转电流倍率为1(V)至10/1000(A)
-    // *1---板上加法器/2,R_A=10k,R_B=10k,输入电压综合*1
-    // 390(um/V)---传感器倍率
+    // *0.1*1000(A/V)---XTR305电压转电流��率丄1�71(V)臄1�710/1000(A)
+    // *1---板上加法噄1�7/2,R_A=10k,R_B=10k,输入电压综合*1
+    // 390(um/V)---传感器��率
 
 
     disp_x1 = adc_all_channel_cla_shadow[CM2249_I3A]*0.00007629395*0.01*0.1*1000*390;
@@ -933,7 +912,7 @@ __interrupt void INT_myEPWM1_ISR(void)
 //     cal_ADRC_LESO(&adrc_z, disp_z*UM2M, (ia5_fbk - ic5_fbk));
 
     // enet修改数据测试
-    // 以下这些内容大约需占用20kHz开关周期的20%
+    // 以下这些内容大约霢�占用20kHz弢�关周期的20%
     // DUMP_U32_INTO_BUFFER_MACRO(pwm_cnt, 0);
     // DUMP_F32_INTO_BUFFER_MACRO(ia1_fbk, 2);
     // DUMP_F32_INTO_BUFFER_MACRO(ic1_fbk, 4);
@@ -954,23 +933,9 @@ __interrupt void INT_myEPWM1_ISR(void)
     // DUMP_F32_INTO_BUFFER_MACRO(disp_z2, 34);
 
     pwm_cnt += 1;
-    amb_capture_on_isr(pwm_cnt, sampled_radial_mask);
-    if (capture_was_active && !capture_active && capture_status == 2U)
-    {
-        /* The 2 s window ended. Disable only the two radial position loops.
-           The existing manual-current and protection paths remain unchanged;
-           this does not turn off the power stage or reset PID history. */
-        control_flag.bit.xy1 = 0U;
-        control_flag.bit.xy2 = 0U;
-        /* Reset both sides of the manual request handshake together.
-           Clearing only request would toggle the loops back on next ISR. */
-        amb_pair_toggle_request = 0U;
-        amb_pair_toggle_applied = 0U;
-        amb_capture_radial_disabled_after_completion();
-        sampled_radial_mask = 0U;
-    }
+    sampled_radial_mask = amb_capture_update_isr(pwm_cnt, sampled_radial_mask);
     ENET_WRITE_TX_BUFFER_INSIDE_TOP_MACRO;
-    // 以下这些内容大约需占用20kHz开关周期的25%
+    // 以下这些内容大约霢�占用20kHz弢�关周期的25%
     dump_u32_into_buffer(pwm_cnt);
     dump_f32_into_buffer(rotor_speed_hz);
     dump_f32_into_buffer(fake_sine);
@@ -1000,6 +965,8 @@ __interrupt void INT_myEPWM1_ISR(void)
     SET_PID_CONTROLLER(pid_z, pid_kP_z, pid_kI_z, pid_kD_z);
 
     #define PSGI_OUT_I_THRESHOLD (3.0f)
+
+    #define SAT_I_REF(x) x = __min(__max(x, 0), 10)
 
     if ((sampled_radial_mask & AMB_CAPTURE_MASK_XY1) == 0U)
     {
@@ -1071,6 +1038,17 @@ __interrupt void INT_myEPWM1_ISR(void)
         pi_c5.data.ref = BIAS_CURRENT - pid_z.data.out * 0.5 - i_inj_z * 0.5;
     }
     
+    SAT_I_REF(pi_a1.data.ref);
+    SAT_I_REF(pi_c1.data.ref);
+    SAT_I_REF(pi_a2.data.ref);
+    SAT_I_REF(pi_c2.data.ref);
+    SAT_I_REF(pi_a3.data.ref);
+    SAT_I_REF(pi_c3.data.ref);
+    SAT_I_REF(pi_a4.data.ref);
+    SAT_I_REF(pi_c4.data.ref);
+    SAT_I_REF(pi_a5.data.ref);
+    SAT_I_REF(pi_c5.data.ref);
+
 
     CAL_PI_CONTROLLER(pi_a1, ia1_fbk);
     CAL_PI_CONTROLLER(pi_c1, ic1_fbk);
@@ -1088,8 +1066,8 @@ __interrupt void INT_myEPWM1_ISR(void)
 
     if(0==zcm_flag)
     {
-    // 排序顺序为从左下角开始逆时针排序
-    // 左侧绕组，A通道控制电流+对应桥臂的上管
+    // 排序顺序为从左下角开始��时针排庄1�7
+    // 左侧绕组，A通道控制电流+对应桥臂的上箄1�7
     // ia1
     EPWM_SET_COUNTER_COMPARE_VALUE_AB(myEPWM1_BASE, EPWM_CMPA_OFFSET, 
             F32_TO_UINT_SAT((0.25+pi_a1.data.out*0.25)*time_base_period, time_base_period_set));
@@ -1157,7 +1135,7 @@ __interrupt void INT_myEPWM1_ISR(void)
     LOW_E_EPWM_SET_COUNTER_COMPARE_VALUE_CMPB(E_EPWM5_BASE,
             F32_TO_UINT_SAT((0.75-pi_c3.data.out*0.25)*time_base_period, time_base_period_set));
 
-    // 右侧绕组，B通道控制电流+对应桥臂的上管
+    // 右侧绕组，B通道控制电流+对应桥臂的上箄1�7
     // ia3
     LOW_E_EPWM_SET_COUNTER_COMPARE_VALUE_CMPA(E_EPWM6_BASE,
             F32_TO_UINT_SAT((0.25+pi_a3.data.out*0.25)*time_base_period, time_base_period_set));
@@ -1360,12 +1338,12 @@ __interrupt void INT_myEPWM1_ISR(void)
     EPWM_SET_COUNTER_COMPARE_VALUE_AB(myEPWM10_BASE, EPWM_CMPB_OFFSET, 
             F32_TO_UINT_SAT(zcm_z.out.Vcn_B, time_base_period_set));  
   }
-    test_epwm_cnt++; // 计数检查EPWM1中断工作状态
+    test_epwm_cnt++; // 计数棢�查EPWM1中断工作状��1�7
 
 
     epwm_cnt_test1 = CPUTimer_getTimerCount(myCPUTIMER0_BASE);
     epwm_cnt_error = epwm_cnt_test0 - epwm_cnt_test1;
-    // 10000对应20kHz的开关周期，可用此数判断开关周期占用的时间
+    // 10000对应20kHz的开关周期，可用此数判断弢�关周期占用的时间
     if (epwm_cnt_error > 10000)
     {
         epwm_overflow = 1;
@@ -1376,7 +1354,7 @@ __interrupt void INT_myEPWM1_ISR(void)
     // Clear INT flag for this timer
     //
     EPWM_clearEventTriggerInterruptFlag(myEPWM1_BASE);
-    // EPWM2中断用于触发外部ADC采样，在此同步清除
+    // EPWM2中断用于触发外部ADC采样，在此同步清附1�7
     EPWM_clearEventTriggerInterruptFlag(myEPWM2_BASE); 
 
     //

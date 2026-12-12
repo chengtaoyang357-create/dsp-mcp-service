@@ -24,7 +24,7 @@ DSP → Linker（唯一接收 UDP 5530 的进程）→ 本机 ZeroMQ `tcp://127.
 
    使用该窗口给出的、带本次认证 token 的 `dsh web` 链接打开页面。DSH 的 **DSP read-only** 预设通过 MCP 订阅相同的 Linker 数据，不绑定 UDP 5530。API Key 由操作者在 DSH 的正常配置界面管理，不贴入聊天。
 4. 操作者按现有台架流程人工使能。采集器应打印新 `capture_id`、`capture_start_tick`、采样进度和缺失计数。完成后到输出目录查看同轮次的 `_raw.csv`、`_metrics.json`、`_feedback.json`、`_preview.svg`；浏览器打开 SVG 即可看四轴叠加预览。
-5. 在 DSH 对话中调用 `get_dsp_status`、`read_displacement`、`analyze_displacement_window` 检查实时数据。它的分析窗口是有限滚动缓存，**不等于**四轴采集器保存的完整 2 秒轮次。要让模型分析完整轮次，将该轮 `_feedback.json` 的内容在人工核对完整性后提供给 DSH；当前只读 MCP 工具没有读取采集文件的接口，不会自动导入该 JSON。
+5. 在更新后的DSH预设中说“开始整定”或“继续整定”。`get_dsp_status`检查实时状态；`read_displacement`直接返回主机计算的轮次指标、501点波形、本轮实际PID、有效性、当前独立回读及历史摘要，不需手动粘贴完整原始数据。`analyze_displacement_window`保留实时排查用途，不代替2秒轮次反馈。最新启动及验收见[交付报告](./bench_tuning_fixes_20261209.md)。
 
 模型建议到 Scope 的预填格式、操作和真实写入的验收前提见 [四轴 PID 建议交接](./dsh_pid_proposal_handoff.md)。
 

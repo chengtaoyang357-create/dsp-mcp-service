@@ -21,20 +21,22 @@ def feedback():
         "capture_id": 7, "host_epoch": 2, "capture_start_tick": 100,
         "complete": True, "issues": [], "end_reason": "window_complete",
         "phase": "simultaneous",
+        "sample_rate_hz": 1.0,
         "displacement_unit": "um", "pid": {
             f"pid_k{term}_{axis}": 1.0 for axis in axes for term in terms
         },
-        "metrics": {"complete": True, "capture_id": 7, "host_epoch": 2,
+        "metrics": {"complete": True, "capture_id": 7, "host_epoch": 2, "window_seconds": 2.0,
                     "valid_points": 2, "expected_points": 2},
         "waveform": [
             {"t_s": time, "tick": tick, **{f"{axis}_um": 0.0 for axis in axes}}
-            for time, tick in ((0.0, 100), (0.05, 101))
+            for time, tick in ((0.0, 100), (1.0, 101))
         ],
     }
 
 
 def policy():
     return {
+        "max_delta_per_round": {a: {t: 2.0 for t in ("Kp", "Ki", "Kd")} for a in ("x1", "y1", "x2", "y2")},
         "bounds": {
             axis: {f"K{term.lower()}": {"min": 0.5, "max": 1.5}
                    for term in ("P", "I")}
@@ -145,3 +147,10 @@ def test_offline_demo_is_synthetic_and_does_not_use_real_policy(model, monkeypat
     assert "验证预填" in seen[0]
     with pytest.raises(ValueError, match="离线演示约束"):
         model.validate_policy({"mode": "offline_demo"})
+
+
+def test_model_rejects_complete_but_wrong_timebase(model):
+    wrong = feedback()
+    wrong["sample_rate_hz"] = 20000
+    with pytest.raises(ValueError, match="2秒"):
+        model.validate_feedback(wrong)

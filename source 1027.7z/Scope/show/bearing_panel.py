@@ -1,5 +1,8 @@
 """Read-only bearing status and offline PID trial tab for the existing Scope."""
 
+import json
+import shutil
+import time
 from queue import Empty, Queue
 import threading
 
@@ -14,7 +17,12 @@ from bearing_session import BearingSession, CHANNELS, PIDOfflineStore
 from pid_model import (POLICY_PATH, generate_model_proposal,
                        generate_offline_demo_proposal)
 from pid_suggestion import AXES, TERMS, parse_suggested_pid
-from pid_bridge_client import BridgeError, apply as apply_device_pid, status as pid_bridge_status
+from pid_bridge_client import BridgeError, apply as apply_device_pid, status as pid_bridge_status, readback as pid_readback
+
+
+from integration.bearing_capture.host_feedback import (latest_feedback, latest_valid_feedback,
+                                                      load_raw_plot, latest_progress)
+from integration.bearing_capture.pid_policy import phase_from_readback, validate_phase, validate_step
 
 
 class BearingPanel(QWidget):
@@ -34,6 +42,14 @@ class BearingPanel(QWidget):
         self._hardware_ready = False
         self._proposal_origin = None
         self._device_pid = {}
+        self._verified_pid = None
+        self._last_write_result = None
+        self._feedback_results = Queue()
+        self._feedback_running = False
+        self._displayed_feedback = None
+        self._latest_feedback_key = None
+        self._last_report_key = None
+        self._progress = None
         self._linker_map_path = None
         self._build_ui()
         QApplication.clipboard().dataChanged.connect(self._maybe_prefill_clipboard)
@@ -44,11 +60,14 @@ class BearingPanel(QWidget):
         self.timer.timeout.connect(self._poll_model_proposal)
         self.timer.timeout.connect(self._poll_hardware_status)
         self.timer.timeout.connect(self._poll_hardware_result)
+        self.timer.timeout.connect(self._poll_feedback)
         self.timer.start(100)
         self.hardware_timer = QTimer(self)
         self.hardware_timer.timeout.connect(self._check_hardware_status)
+        self.hardware_timer.timeout.connect(self._check_feedback)
         self.hardware_timer.start(3000)
         self._check_hardware_status()
+        self._check_feedback()
 
     def _build_ui(self):
         outer = QVBoxLayout(self)
@@ -130,7 +149,7 @@ class BearingPanel(QWidget):
         )
         self.model_instruction.setMaximumHeight(68)
         proposal_layout.addWidget(self.model_instruction)
-        self.model_button = QPushButton("让 DSH 分析最近完整采集并自动预填")
+        self.model_button = QPushButton("让 DSH 开始 / 继续整定并自动预填")
         self.model_button.clicked.connect(self.start_model_proposal)
         proposal_layout.addWidget(self.model_button)
         self.demo_button = QPushButton("断电离线演示：让 DSH 生成合成测试值并预填")
@@ -139,7 +158,7 @@ class BearingPanel(QWidget):
         self.simulate_all_button = QPushButton("离线模拟应用四轴建议并回读（不发送 DSP）")
         self.simulate_all_button.clicked.connect(self.simulate_all_pid_write)
         proposal_layout.addWidget(self.simulate_all_button)
-        self.model_status = QLabel("模型建议仅需在 integration/dsh/pid_proposal_policy.json 填写四轴 Kp/Ki 上下限")
+        self.model_status = QLabel("首组PID由操作者提供；本次有效2秒反馈后生成建议。预填和写入均检查三项范围与单轮步长。")
         self.model_status.setToolTip(str(POLICY_PATH))
         self.model_status.setWordWrap(True)
         self.model_status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -161,25 +180,36 @@ class BearingPanel(QWidget):
         self.hardware_status = QLabel("真实写入条件检查中；未满足时按钮保持禁用。")
         self.hardware_status.setWordWrap(True)
         proposal_layout.addWidget(self.hardware_status)
+        self.last_write_label = QPlainTextEdit()
+        self.last_write_label.setReadOnly(True)
+        self.last_write_label.setMaximumHeight(190)
+        self.last_write_label.setPlainText("最近一次写入：暂无记录")
+        proposal_layout.addWidget(self.last_write_label)
         layout.addWidget(proposal_group)
 
+        self.export_status = QLabel("等待采集器导出有效2秒波形；实时刷新不会覆盖此图")
+        self.export_status.setWordWrap(True)
+        layout.addWidget(self.export_status)
         self.review_widget = pg.GraphicsLayoutWidget(self)
+        self.review_widget.setMinimumHeight(600)
         self.review_widget.setVisible(False)
         self.review_plots = []
         layout.addWidget(self.review_widget)
         self.refresh_pid()
         layout.addStretch()
 
-    def prefill_pid_proposal(self, document):
+    def prefill_pid_proposal(self, document, *, offline_demo=False):
         """Populate four-axis inputs without sending any device command."""
         values = parse_suggested_pid(document)
+        if not offline_demo:
+            self._validate_proposal_phase(values)
         for row, axis in enumerate(AXES):
             for column, term in enumerate(TERMS):
                 self.proposal_table.setItem(
                     row, column,
                     QTableWidgetItem(format(values[f"pid_k{term}_{axis}"], ".9g")),
                 )
-        self.proposal_status.setText("已预填四轴共 12 个建议值；尚未发送到 DSP。")
+        self.proposal_status.setText("当前预填的四轴 12 项建议尚未发送；最近一次写入结果见下方独立记录。")
         self._proposal_origin = "manual"
         self._update_hardware_button()
         return values
@@ -262,7 +292,7 @@ class BearingPanel(QWidget):
             self.model_status.setText(f"未生成数值建议：{result}；原有预填值未变。")
             return
         try:
-            self.prefill_pid_proposal(result["proposal"])
+            self.prefill_pid_proposal(result["proposal"], offline_demo=result.get("status") == "offline_demo_not_sent")
         except (ValueError, TypeError) as error:
             self.model_status.setText(f"模型输出校验失败：{error}；原有预填值未变。")
             return
@@ -282,8 +312,9 @@ class BearingPanel(QWidget):
         self._proposal_origin = "real"
         self._update_hardware_button()
         self.model_status.setText(
-            f"轮次 {proposal['host_epoch']}/{proposal['capture_id']} 已自动预填；"
-            "待人工审核，未发送到 DSP。"
+            "全零初始化首轮已自动预填；待人工审核，未发送到 DSP。"
+            if proposal.get("phase") == "initialization" else
+            f"轮次 {proposal['host_epoch']}/{proposal['capture_id']} 已自动预填；待人工审核，未发送到 DSP。"
         )
         self.model_analysis.setPlainText(
             str(proposal.get("rationale", "")) + "\n" +
@@ -324,7 +355,13 @@ class BearingPanel(QWidget):
 
         def work():
             try:
-                self._hardware_status_results.put(pid_bridge_status())
+                result = pid_bridge_status()
+                if result.get("ready"):
+                    try:
+                        result["readback"] = pid_readback()
+                    except Exception as error:
+                        result["readback_error"] = str(error)
+                self._hardware_status_results.put(result)
             except Exception as error:
                 self._hardware_status_results.put({"ready": False, "reason": str(error)})
 
@@ -337,6 +374,20 @@ class BearingPanel(QWidget):
             return
         self._hardware_status_running = False
         self._hardware_ready = result.get("ready") is True
+        snapshot = result.get("readback", {})
+        self._verified_pid = snapshot.get("pid") if snapshot.get("verified") is True else None
+        if self._verified_pid is not None:
+            self._device_pid = {axis.upper(): tuple(self._verified_pid[f"pid_k{term}_{axis}"] for term in TERMS)
+                                for axis in AXES}
+            self.pid_status.setText("当前四轴12项独立回读已确认；阶段：" + phase_from_readback(self._verified_pid))
+            self.refresh_pid()
+        else:
+            self.pid_status.setText("当前回读未确认；保留上次显示值。" + str(result.get("readback_error", result.get("reason", ""))))
+        report = result.get("last_transaction")
+        if isinstance(report, dict) and report.get("recorded_at_utc") != self._last_report_key:
+            self._last_report_key = report.get("recorded_at_utc")
+            self._last_write_result = report
+            self.last_write_label.setPlainText(self._format_write_result(report.get("status") == "verified", report))
         self._linker_map_path = result.get("map_path") if self._hardware_ready else None
         self.hardware_status.setText(
             f"Linker PID {result.get('linker_pid')} 写入条件就绪；map: {self._linker_map_path}。"
@@ -348,8 +399,17 @@ class BearingPanel(QWidget):
     def _update_hardware_button(self, *_):
         complete = all(self.proposal_table.item(row, column) is not None
                        for row in range(len(AXES)) for column in range(len(TERMS)))
+        valid = False
+        if complete and self._verified_pid is not None:
+            try:
+                values = {f"pid_k{term}_{axis}": float(self.proposal_table.item(row, column).text())
+                          for row, axis in enumerate(AXES) for column, term in enumerate(TERMS)}
+                self._validate_proposal_phase(values)
+                valid = True
+            except (ValueError, TypeError, OSError) as exc:
+                self.hardware_button.setToolTip(str(exc))
         self.hardware_button.setEnabled(
-            self._hardware_ready and complete and
+            self._hardware_ready and valid and
             self._proposal_origin != "offline_demo" and not self._hardware_request_running
         )
 
@@ -362,9 +422,9 @@ class BearingPanel(QWidget):
                        for column, term in enumerate(TERMS)}
                 for row, axis in enumerate(AXES)
             }
-            parse_suggested_pid({"suggested_pid": proposal})
-        except (TypeError, ValueError, AttributeError) as error:
-            self.hardware_status.setText(f"四轴 PID 输入无效：{error}")
+            self._validate_proposal_phase(parse_suggested_pid({"suggested_pid": proposal}))
+        except (TypeError, ValueError, AttributeError, OSError) as error:
+            self.proposal_status.setText(f"四轴 PID 输入无效：{error}")
             return
         summary = "\n".join(
             f"{axis.upper()}: Kp={values['Kp']:.9g}, Ki={values['Ki']:.9g}, Kd={values['Kd']:.9g}"
@@ -374,7 +434,7 @@ class BearingPanel(QWidget):
             self, "确认写入 DSP 四轴位置环 PID",
             f"请核对芯片已加载镜像与 Linker 当前 map 一致：\n{self._linker_map_path}\n"
             "并确认当前允许调参状态。"
-            "Linker 将在位置环失能时逐项写入并独立回读；Kp/Ki 按配置上下限核对，Kd 不设范围。"
+            "Linker 将在径向位置环失能时逐项写入并独立回读；按本轮实际PID、三项范围和单轮步长校验。"
             "失败会在状态允许时尝试回退。\n\n"
             + summary + "\n\n确认发送到真实 DSP？",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -402,11 +462,15 @@ class BearingPanel(QWidget):
         except Empty:
             return
         self._hardware_request_running = False
+        self._last_write_result = result if success else result.get("report", {})
+        self._last_report_key = self._last_write_result.get("recorded_at_utc")
+        self.last_write_label.setPlainText(self._format_write_result(success, result))
+        self.proposal_status.setText("本次建议写入并回读完成" if success else "本次建议写入未完成；详见最近一次写入结果")
         self._hardware_ready = False  # force a fresh Linker status check
         self._update_hardware_button()
         if not success:
             report = result.get("report", {})
-            self.hardware_status.setText(
+            self.proposal_status.setText(
                 f"DSP 写入未完成：{result['error']}；已写 {len(report.get('written', []))}/12 项；"
                 f"回退结果 {report.get('rollback', {})}；"
                 f"{report.get('rollback_error', '')}。请人工核对全部 PID。"
@@ -415,7 +479,7 @@ class BearingPanel(QWidget):
             return
         readback = result.get("readback", {})
         if result.get("status") != "verified" or len(readback) != 12:
-            self.hardware_status.setText("Linker 未返回完整 12 项独立回读；请人工核对 DSP。")
+            self.proposal_status.setText("Linker 未返回完整 12 项独立回读；请人工核对 DSP。")
             self._check_hardware_status()
             return
         self._device_pid = {
@@ -423,13 +487,95 @@ class BearingPanel(QWidget):
             for axis in AXES
         }
         self.refresh_pid()
-        self.hardware_status.setText("四轴 12 项已由 Linker 写入 DSP，并逐项独立回读一致。")
+        self.proposal_status.setText("四轴 12 项已由 Linker 写入 DSP，并逐项独立回读一致。")
         self.compare_label.setText(
             "；".join(f"{axis.upper()}: " +
                      str(tuple(result["before"][f"pid_k{term}_{axis}"] for term in TERMS)) +
                      " → " + str(self._device_pid[axis.upper()]) for axis in AXES)
         )
         self._check_hardware_status()
+
+    def _validate_proposal_phase(self, values):
+        phase = phase_from_readback(self._verified_pid)
+        policy = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
+        validate_step(policy, values, self._verified_pid)
+        return phase
+
+    @staticmethod
+    def _format_write_result(success, result):
+        report = result if success else result.get("report", {})
+        # Persisted Linker reports are already unwrapped.
+        if not report and "status" in result:
+            report = result
+        lines = ["最近一次写入：" + str(report.get("status", "unknown")),
+                 str(report.get("recorded_at_utc", "")), str(report.get("map_path", "")),
+                 str(result.get("error", ""))]
+        for axis in AXES:
+            for term in TERMS:
+                key = f"pid_k{term}_{axis}"
+                check = report.get("checks", {}).get(key)
+                state = (str(check) if check else
+                         f"回读={report['readback'][key]}" if key in report.get("readback", {}) else
+                         "已写但未确认回读" if key in report.get("written", []) else
+                         "已尝试写入，确认失败，实际值未确认" if key in report.get("attempted", []) else "未写入")
+                rollback = report.get("rollback", {}).get(key)
+                lines.append(f"{key}: {state}" + (f"；回退={rollback}" if rollback is not None else ""))
+        lines.append(str(report.get("rollback_error", "")))
+        return "\n".join(lines)
+
+    def _check_feedback(self):
+        if self._feedback_running:
+            return
+        self._feedback_running = True
+        displayed_path = self._displayed_feedback.get("feedback_file") if self._displayed_feedback else None
+        def work():
+            result = {}
+            try:
+                result["progress"] = latest_progress()
+                result["latest"] = latest_feedback()
+                candidate = result["latest"] if result["latest"].get("valid_for_tuning") else None
+                if candidate is None and displayed_path is None:
+                    candidate = latest_valid_feedback()
+                if candidate and candidate["feedback_file"] != displayed_path:
+                    result["raw"] = load_raw_plot(candidate)
+                    result["display"] = candidate
+            except (OSError, ValueError, TypeError) as error:
+                result["error"] = str(error)
+            self._feedback_results.put(result)
+        threading.Thread(target=work, daemon=True, name="capture-review-reader").start()
+
+    def _poll_feedback(self):
+        try:
+            result = self._feedback_results.get_nowait()
+        except Empty:
+            return
+        self._feedback_running = False
+        self._progress = result.get("progress") or self._progress
+        latest = result.get("latest", {})
+        note = result.get("error", "")
+        if latest and not latest.get("valid_for_tuning"):
+            note += (f"最新轮次 {latest.get('capture_id')} 不完整或不满足联合2秒窗口："
+                     f"{latest.get('end_reason')} {latest.get('issues')}。")
+        if "display" not in result:
+            if self._displayed_feedback:
+                note += f" 当前保留有效轮次 {self._displayed_feedback['capture_id']} 的静态原始波形。"
+            self.export_status.setText(note or "等待有效2秒采集导出")
+            return
+        self._displayed_feedback = result["display"]
+        self._static_raw_file = result["raw"]["raw_file"]
+        self.export_status.setText(note + f"静态四轴波形：轮次 {self._displayed_feedback['capture_id']}；完整2秒；"
+                                  f"{len(result['raw']['times'])} 原始点。实时UDP不会覆盖。")
+        self.review_widget.clear()
+        self.review_plots.clear()
+        for index, axis in enumerate(AXES):
+            plot = self.review_widget.addPlot(row=index, col=0)
+            plot.setLabel("left", axis.upper(), units="um")
+            plot.setLabel("bottom", "DSP 相对时间", units="s")
+            plot.plot(result["raw"]["times"], result["raw"]["columns"][axis], pen=pg.intColor(index))
+            self.review_plots.append(plot)
+        self.review_widget.setVisible(True)
+        self.save_button.setEnabled(True)
+        self.review_button.setEnabled(True)
 
     def simulate_all_pid_write(self):
         """Apply all 12 table values atomically to the local simulator only."""
@@ -514,8 +660,25 @@ class BearingPanel(QWidget):
             f"缺失 {capture.gap_count} 点；原因 {capture.reason or '无'}。"
             f"时间轴使用 pwm_cnt / 标称 {capture.sample_rate_hz:g} Hz，位移单位待确认。"
         )
-        self.save_button.setEnabled(bool(capture.rows))
-        self.review_button.setEnabled(bool(capture.rows))
+        if self._progress:
+            progress = self._progress
+            age = time.time() - progress.get("host_updated_unix", 0)
+            stale = age > 10
+            self.capture_label.setText(
+                f"采集器轮次 {progress.get('capture_id')}：{progress.get('status')}；"
+                f"收到 {progress.get('received', 0)}/{progress.get('expected', 0)} 点；"
+                f"波形缺 {progress.get('missing', 0)} 个采样点；{progress.get('issues', [])}"
+                + ("；状态超过10秒未更新，当前连接请看Linker。" if stale else "")
+            )
+            mask = progress.get("amb_enable_mask")
+            self.enable_label.setText(
+                f"位置环使能：XY1={bool(mask & 1)}，XY2={bool(mask & 2)}（DSP逐样本标志；不代表功率断开）"
+                if mask is not None and not stale else "当前位置环状态待新鲜逐样本反馈确认"
+            )
+            if progress.get("status") == "capturing" and not stale:
+                self.elapsed_label.setText(f"本轮DSP采样时长：{progress.get('elapsed_seconds', 0):.4f} 秒")
+        self.save_button.setEnabled(bool(capture.rows) or self._displayed_feedback is not None)
+        self.review_button.setEnabled(bool(capture.rows) or self._displayed_feedback is not None)
 
     def save_capture(self):
         path, _ = QFileDialog.getSaveFileName(
@@ -523,11 +686,17 @@ class BearingPanel(QWidget):
         )
         if path:
             try:
-                self.session.capture.export_csv(path)
+                if self._displayed_feedback:
+                    shutil.copyfile(self._static_raw_file, path)
+                else:
+                    self.session.capture.export_csv(path)
             except (OSError, ValueError) as error:
                 QMessageBox.warning(self, "保存失败", str(error))
 
     def review_capture(self):
+        if self._displayed_feedback:
+            self.review_widget.setVisible(True)
+            return
         capture = self.session.capture
         if not capture.rows:
             return

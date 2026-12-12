@@ -4,12 +4,15 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
-def test_scope_bearing_tab_is_offline_and_write_disabled(monkeypatch):
+def test_scope_bearing_tab_is_offline_and_write_disabled(monkeypatch, qt_application):
     from PySide6.QtWidgets import QApplication
 
     source_dir = (Path(__file__).resolve().parents[1] / "source 1027.7z" /
                   "Scope" / "show")
     monkeypatch.syspath_prepend(str(source_dir))
+    from bearing_panel import BearingPanel
+    monkeypatch.setattr(BearingPanel, "_check_hardware_status", lambda self: None)
+    monkeypatch.setattr(BearingPanel, "_check_feedback", lambda self: None)
     from Log_scope import Log_scope
     from oscilloscope3 import MCPPollingWorker
 

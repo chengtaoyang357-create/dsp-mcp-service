@@ -1,5 +1,11 @@
 # DSP MCP Service
 
+## 当前整定与采集版本（2026-12-09）
+
+运行方法、六项联调修复、文件清单及现场验收见[四轴整定交付报告](docs/bench_tuning_fixes_20261209.md)。`read_displacement`现在返回上位机已保存的完整轮次指标、501点预览及本轮实际PID；温度工具已移除。Scope保留有效2秒四轴原始静态图，实时曲线继续在原Scope页显示。下文早期UDP验证记录是历史记录，不代表本轮实机验证结果。
+
+用户说“开始整定”或“继续整定”时，模型读取`get_dsp_status`和`read_displacement`。全零首轮按[策略](integration/dsh/pid_proposal_policy.json)的`initial_bounds`，后续按`bounds`；有效反馈未达到人工停止条件时应给出完整12项`suggested_pid`和理由，人工确认后写入并回读。首轮24个边界值仍待确认，不能借用后续范围。
+
 ## 项目介绍
 
 本项目为磁轴承实验平台提供只读 MCP 数据接入层。支持 MCP 的模型或客户端可以查询 DSP 状态、读取已映射的遥测字段，并查看 MCP 服务本地日志。MCP Server 使用 stdio；它不是可由第二个终端直接连接的 HTTP 服务。
@@ -20,7 +26,7 @@
 
 ### 已实现
 
-- MCP Server 注册四个只读工具：`get_dsp_status`、`read_displacement`、`read_temperature`、`read_recent_logs`。
+- MCP Server 注册四个只读工具：`get_dsp_status`、`read_displacement`、`analyze_displacement_window`、`read_recent_logs`。
 - 模拟模式和只读 UDP 模式由 `config.json` 的 `mode` 切换；UDP 失败不会回退到模拟值。
 - UDP 接收器检查来源 IP/端口、报文长度、字段映射和浮点有限性，并缓存最近一次有效报文、报告超时/过期状态。
 - 响应包含适用的 `status`、`data`、`timestamp`、`simulated`、`source` 和 `error` 字段。
@@ -31,7 +37,7 @@
 - UDP 解析器和 MCP 工具相关测试最近一次整理前为 30 项通过。本轮文件整理后的测试结果见交付说明；测试报文是本机构造数据，不是硬件数据。
 - 测试覆盖 1472 字节帧、180 字节样本步长、非零填充与尾区、错误长度、非有限浮点数、来源过滤、超时和过期数据。
 
-### 本轮真实 UDP 联调
+### 历史真实 UDP 联调（早期版本）
 
 - 独立 stdio 会话成功启动 MCP Server 子进程，发现并调用了四个工具。
 - UDP socket 成功绑定 `0.0.0.0:5530`；等待后仍为 `datagrams_received=0`、`valid_packets=0`、`invalid_packets=0`。状态是 `receive_timeout`，没有真实位移数据。
@@ -40,7 +46,7 @@
 
 ### 暂不支持 / 待确认
 
-- 当前帧映射没有温度字段；UDP 模式温度工具不使用模拟温度填充。
+- 当前帧映射没有温度字段；温度工具已从MCP服务移除。
 - 位移量纲和换算依据尚未确认，真实响应中单位为 `null`，`unit_confirmed=false`。
 - 固件数据包没有已确认的设备采样时间戳，响应时间戳表示主机接收时间。
 - 未验证当前实际固件是否启用 Ethernet 发送，也未取得师兄实际运行的 Linker 格式配置。
@@ -105,8 +111,8 @@ flowchart LR
 | 工具 | 参数 | 功能和数据来源 | 常见错误 |
 |---|---|---|---|
 | `get_dsp_status` | 无 | 返回连接状态、接收器状态、绑定地址、报文计数、最近有效数据时间和错误原因。UDP 下只有新鲜有效帧才会报告 `connected=true`。 | 未启动、绑定失败、等待数据、超时、全包无效、数据过期。 |
-| `read_displacement` | 无 | 模拟模式返回明确标为模拟的演示数据；UDP 模式只返回最新有效样本中的五个位移字段。真实单位未确认。 | 无有效/新鲜 UDP 帧时返回错误，不回退模拟值。 |
-| `read_temperature` | `connected: bool = true`（兼容现有接口） | 模拟模式读取配置的模拟温度；UDP 模式没有已确认的温度字段，不会使用模拟温度替代。 | UDP 无有效帧时返回接收错误；有有效帧但字段未映射时返回 `unsupported_field`。 |
+| `read_displacement` | 无 | 返回已保存四轴轮次：原始指标、最多501点波形、轮次和有效性、本轮实际PID、当前独立回读、历史摘要及分阶段范围。来源为`host_capture_export`，保存的轮次不是实时在线证明。 | 没有采集时标明无有效轮次；回读失败另报错，不能冒充全零；不完整轮次不得用于完整起始响应结论。 |
+| `analyze_displacement_window` | `max_samples`、`preview_bins` | 保留旧实时滚动窗分析，供实时排查；不代替2秒采集反馈。 | 超时、过期、字段缺失。 |
 | `read_recent_logs` | `lines: int = 10`，范围 1–100 | 读取 `logs/dsp_service.log` 中 MCP 服务本地日志，来源标记为 `local_service_logs`。 | 参数无效、日志不存在或读取失败。 |
 
 模拟数据标记为 `simulated=true`、`source=simulated_config`；UDP 结果标记为 `simulated=false`、`source=dsp_udp`。本地日志不代表 DSP/控制板内部日志。

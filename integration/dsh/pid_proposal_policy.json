@@ -1,8 +1,145 @@
 {
   "bounds": {
-    "x1": {"Kp": {"min": -10, "max": 10}, "Ki": {"min": -10, "max": 10}},
-    "y1": {"Kp": {"min": -10, "max": 10}, "Ki": {"min": -10, "max": 10}},
-    "x2": {"Kp": {"min": -10, "max": 10}, "Ki": {"min": -10, "max": 10}},
-    "y2": {"Kp": {"min": -10, "max": -10}, "Ki": {"min": -10, "max": 10}}
-  }
+    "x1": {
+      "Kp": {
+        "min": -10,
+        "max": 10
+      },
+      "Ki": {
+        "min": -10,
+        "max": 10
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "y1": {
+      "Kp": {
+        "min": -10,
+        "max": 10
+      },
+      "Ki": {
+        "min": -10,
+        "max": 10
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "x2": {
+      "Kp": {
+        "min": -10,
+        "max": 10
+      },
+      "Ki": {
+        "min": -10,
+        "max": 10
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "y2": {
+      "Kp": {
+        "min": -10,
+        "max": 10
+      },
+      "Ki": {
+        "min": -10,
+        "max": 10
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "initial_bounds": {
+    "x1": {
+      "Kp": {
+        "min": null,
+        "max": null
+      },
+      "Ki": {
+        "min": null,
+        "max": null
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "y1": {
+      "Kp": {
+        "min": null,
+        "max": null
+      },
+      "Ki": {
+        "min": null,
+        "max": null
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "x2": {
+      "Kp": {
+        "min": null,
+        "max": null
+      },
+      "Ki": {
+        "min": null,
+        "max": null
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    },
+    "y2": {
+      "Kp": {
+        "min": null,
+        "max": null
+      },
+      "Ki": {
+        "min": null,
+        "max": null
+      },
+      "Kd": {
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "initial_bounds_note": "本次首组PID由操作者提供并手动采集，禁用无波形自主初始化；initial_bounds仅保留配置结构。",
+  "initial_pid_source": "operator",
+  "require_current_capture": true,
+  "require_kd_bounds": true,
+  "max_delta_per_round": {
+    "x1": {
+      "Kp": null,
+      "Ki": null,
+      "Kd": null
+    },
+    "y1": {
+      "Kp": null,
+      "Ki": null,
+      "Kd": null
+    },
+    "x2": {
+      "Kp": null,
+      "Ki": null,
+      "Kd": null
+    },
+    "y2": {
+      "Kp": null,
+      "Ki": null,
+      "Kd": null
+    }
+  },
+  "max_delta_note": "单轮最大绝对改变量，单位同实际增益；null表示台架负责人尚未确认，禁止预填/写入。旧值取当前实验最新有效轮次的实际PID，并与独立回读核对。"
 }

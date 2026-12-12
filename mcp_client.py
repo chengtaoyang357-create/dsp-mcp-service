@@ -95,7 +95,7 @@ def route_request(user_request: str, tool_names) -> dict:
 
     # 组合任务必须放在单工具规则之前，避免只识别成状态查询。
     if "状态" in text and "温度" in text:
-        required_tools = {"get_dsp_status", "read_temperature"}
+        required_tools = {"get_dsp_status", "read_displacement"}
         missing_tools = required_tools - set(tool_names)
         if missing_tools:
             return {
@@ -840,7 +840,6 @@ async def run_demo(user_request: str | None = None) -> bool:
                 required_tools = (
                     "get_dsp_status",
                     "read_displacement",
-                    "read_temperature",
                     "read_recent_logs",
                 )
                 missing = set(required_tools) - tool_names
@@ -852,7 +851,6 @@ async def run_demo(user_request: str | None = None) -> bool:
                 arguments_by_tool = {
                     "get_dsp_status": {},
                     "read_displacement": {},
-                    "read_temperature": {},
                     "read_recent_logs": {"lines": 10},
                 }
                 for tool_name in required_tools:
@@ -861,12 +859,8 @@ async def run_demo(user_request: str | None = None) -> bool:
                     )
                     results[tool_name] = print_tool_result(tool_name, result)
 
-                context = build_dsp_context(
-                    results["get_dsp_status"], results["read_temperature"]
-                )
-                print("\n===== DSP context =====")
-                print(json.dumps(context, ensure_ascii=False, indent=2))
-                print(render_context(context))
+                print("\n===== DSP capture context =====")
+                print(json.dumps(results, ensure_ascii=False, indent=2))
                 return True
     except Exception as error:
         print("MCP stdio session failed:", type(error).__name__, str(error))

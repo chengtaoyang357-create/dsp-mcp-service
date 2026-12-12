@@ -1,4 +1,6 @@
 eclipse.preferences.version=1
+encoding//FLASH/bearing_capture_v2/subdir_rules.mk=UTF-8
+encoding//FLASH/bearing_capture_v2/subdir_vars.mk=UTF-8
 encoding//FLASH/centering/subdir_rules.mk=UTF-8
 encoding//FLASH/centering/subdir_vars.mk=UTF-8
 encoding//FLASH/communicate_driver_lib/subdir_rules.mk=UTF-8
@@ -22,6 +24,8 @@ encoding//FLASH/tools/subdir_rules.mk=UTF-8
 encoding//FLASH/tools/subdir_vars.mk=UTF-8
 encoding//FLASH/zcm/subdir_rules.mk=UTF-8
 encoding//FLASH/zcm/subdir_vars.mk=UTF-8
+encoding//RAM/bearing_capture_v2/subdir_rules.mk=UTF-8
+encoding//RAM/bearing_capture_v2/subdir_vars.mk=UTF-8
 encoding//RAM/centering/subdir_rules.mk=UTF-8
 encoding//RAM/centering/subdir_vars.mk=UTF-8
 encoding//RAM/communicate_driver_lib/subdir_rules.mk=UTF-8

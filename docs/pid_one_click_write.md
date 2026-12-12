@@ -25,7 +25,7 @@ Set-Location 'C:\Users\asus\dsp-mcp-service'
 可先只读查看 `Invoke-RestMethod http://127.0.0.1:11038/pid/status` 的 `ready` 和 `reason`；它不会向 DSP 发送变量命令。
 
 1. 启动修改后的 Linker 和 Scope。Linker 当前配置应指向实际已加载 CPU1 固件对应的 map、四轴 PID 变量表和采集 v2 格式；本机接口状态要求已收到并解出 v2 数据。仅靠 map 文件不能自动证明它与芯片镜像相同，操作者必须在确认框再核对。
-2. 在 `integration/dsh/pid_proposal_policy.json` 只填写 X1、Y1、X2、Y2 各自 Kp、Ki 的 `min/max`，共 16 个数值；不需填写其他策略字段或手动输入 12 项 PID 建议值。Kd 无配置范围，但仍须有完整的数值建议并独立回读。`null` 表示上下限尚未提供，真实写入保持禁用；不能从源码默认值猜测范围。离线演示配置不会用于真实写入。
+2. [策略文件](../integration/dsh/pid_proposal_policy.json)的`bounds`是后续调参范围；`initial_bounds`是12项独立回读全零时的首轮范围（四轴各Kp/Ki/Kd的min/max）。首轮范围不能借用后续范围。后续未配置Kd范围时保留旧行为，但仍校验有限数值及独立回读。`null`表示该阶段范围未提供，不能进入该阶段真实写入。离线演示配置不会用于真实写入。
 3. 按现有流程先让 `control_flag.bit.xy1` 与 `.xy2` 均为 0，并由 Linker 当场读取确认。程序在**每一项写入前**重新读取 `control_flag`；只要任一径向位置环使能，就停止继续写入。
 4. 完成一轮完整采集后，可使用 Scope 中已有的默认模型指令生成四轴 12 项建议并自动预填，无需手动给出 PID 数值。核对建议后点击按钮及确认框。Linker 先独立读取当前 12 项，再检查建议 Kp/Ki 范围，最后逐项写入和回读。
 
@@ -33,4 +33,4 @@ Set-Location 'C:\Users\asus\dsp-mcp-service'
 
 ## 当前状态
 
-当前 Kp/Ki 范围文件是合法 JSON，但 16 个上下限仍为 `null`，因此真实写入按钮保持禁用。此前断电演示的 1.1 是无量纲合成测试值，不能发送到 DSP。已完成本机模拟应答的协议、范围、失能和回读测试；尚未对真实芯片执行 PID 写入或回读验收。
+2026-12-09：后续四轴Kp/Ki范围已填写，Y2.Kp按操作者确认修正为-10～10；首轮`initial_bounds`仍待确认。当前连接提示与最近一次写入结果分开，12项逐项结果和回退情况由Linker持久保存，Scope重启可恢复。双次独立回读确认全零后可在已确认首轮范围内生成初始化候选；本轮离线验证不等于真实芯片写入验收。完整结果和启动步骤见[交付报告](./bench_tuning_fixes_20261209.md)。

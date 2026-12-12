@@ -27,6 +27,7 @@ void init_PID_controller(PID_controller *ctrl, float32_t kP, float32_t kI, float
 
     ctrl->lpf.f_c = f_c;
     ctrl->lpf.out_n_1 = 0;
+    ctrl->lpf.out_n = 0; /* 两项微分滤波历史初始化一致。 */
 }
 
 

@@ -86,14 +86,13 @@ class Log_scope(QWidget):
         try:
             self.scope = Oscilloscope(scope_config)
             self.tabs.insertTab(0, self.scope, 'Scope')
-            if scope_config.get('source', 'mcp') == 'mcp':
-                self.bearing_panel = BearingPanel(
-                    self.scope,
-                    duration_seconds=float(scope_config.get('capture_seconds', 2.0)),
-                    sample_rate_hz=float(scope_config.get('sample_rate_hz', 20000)),
-                    parent=self,
-                )
-                self.tabs.insertTab(1, self.bearing_panel, '轴承状态 / PID / 采集')
+            self.bearing_panel = BearingPanel(
+                self.scope,
+                duration_seconds=float(scope_config.get('capture_seconds', 2.0)),
+                sample_rate_hz=float(scope_config.get('sample_rate_hz', 20000)),
+                parent=self,
+            )
+            self.tabs.insertTab(1, self.bearing_panel, '轴承状态 / PID / 采集')
             self.switch_tab(0)
         except BaseException as e:
             print(e)

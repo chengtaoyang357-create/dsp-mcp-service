@@ -103,14 +103,20 @@ def evaluate_capture(record: CaptureRecord, settings: CaptureSettings):
         "axis_metrics": axes,
         "system_settling_time_s": max(times) if all(t is not None for t in times) else None,
         "worst_axis_by_max_abs": worst_axis,
-        "controller_history_reset": False,
+        "controller_history_reset": None,
+        "controller_state_policy": "新版CPU1失能复位积分、误差/输出和两项微分历史；实际烧录与CCS Watch结果待人工确认",
         "pid_readback_confirmed_by_capture_process": False,
         "pid_update_atomicity_verified": False,
     }
 
 
 def _selected_indices(record: CaptureRecord, points: int):
-    n = len(record.samples)
+    return select_indices(len(record.samples), points,
+                          lambda i, axis: getattr(record.samples[i], f"disp_{axis}"))
+
+
+def select_indices(n, points, value_at):
+    """Bounded common-time-axis reduction; metrics are computed before this."""
     if n <= points:
         return list(range(n))
     selected = {0, n - 1}
@@ -121,8 +127,8 @@ def _selected_indices(record: CaptureRecord, points: int):
         if lo >= hi:
             continue
         for axis in AXES:
-            selected.add(min(range(lo, hi), key=lambda i: getattr(record.samples[i], f"disp_{axis}")))
-            selected.add(max(range(lo, hi), key=lambda i: getattr(record.samples[i], f"disp_{axis}")))
+            selected.add(min(range(lo, hi), key=lambda i: value_at(i, axis)))
+            selected.add(max(range(lo, hi), key=lambda i: value_at(i, axis)))
     if len(selected) < points:
         for k in range(points):
             selected.add(round(k * (n - 1) / (points - 1)))
@@ -197,6 +203,11 @@ def save_capture(record: CaptureRecord, settings: CaptureSettings, output_dir):
         repeat += 1
     metrics = evaluate_capture(record, settings)
     feedback = build_llm_feedback(record, metrics, settings)
+    manifest = output_dir / "experiment.json"
+    if manifest.exists():
+        experiment = json.loads(manifest.read_text(encoding="utf-8"))
+        feedback["experiment_id"] = experiment["experiment_id"]
+        metrics["experiment_id"] = experiment["experiment_id"]
     csv_path = output_dir / f"{stem}_raw.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         f.write(f"# sample_rate_hz={record.sample_rate_hz}; unit=um; unit_basis={settings.unit_basis}\n")
@@ -216,6 +227,8 @@ def save_capture(record: CaptureRecord, settings: CaptureSettings, output_dir):
                              *(getattr(sample, f"disp_{a}") * settings.displacement_um_per_dsp_unit for a in AXES),
                              *sample.gains.values()])
     (output_dir / f"{stem}_metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
-    (output_dir / f"{stem}_feedback.json").write_text(json.dumps(feedback, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp = output_dir / f"{stem}_feedback.json.tmp"
+    temp.write_text(json.dumps(feedback, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(output_dir / f"{stem}_feedback.json")
     (output_dir / f"{stem}_preview.svg").write_text(_preview_svg(feedback), encoding="utf-8")
     return metrics, feedback

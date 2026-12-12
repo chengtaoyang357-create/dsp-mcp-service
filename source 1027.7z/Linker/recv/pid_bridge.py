@@ -5,6 +5,7 @@ only and refuses writes until Kp/Ki bounds and the live v2 stream are ready.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,11 @@ class LinkerPidBridge:
     def __init__(self, panel, *, port=BRIDGE_PORT, policy_path=POLICY_PATH):
         self.panel = panel
         self.policy_path = Path(policy_path)
+        self.report_path = self.policy_path.with_name("last_pid_write.json")
+        try:
+            self.last_transaction = json.loads(self.report_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.last_transaction = None
         self.lock = threading.Lock()
         self.httpd = None
         self.error = None
@@ -59,6 +65,9 @@ class LinkerPidBridge:
         return addresses
 
     def status(self):
+        return {**self._status(), "last_transaction": self.last_transaction}
+
+    def _status(self):
         panel = self.panel
         if self.error:
             return {"ready": False, "reason": self.error}
@@ -104,11 +113,47 @@ class LinkerPidBridge:
             if not set(PID_NAMES).issubset(variable_names) or "control_flag.all" not in variable_names:
                 raise TransactionError("Linker variable table lacks four-axis PID or control_flag")
             transaction = PIDTransaction(socket.exchange_variable, addresses, policy)
-            return transaction.apply(request.get("suggested_pid"))
+            result = transaction.apply(request.get("suggested_pid"))
+            self._remember(result)
+            return result
+        except TransactionError as exc:
+            self._remember(exc.report, str(exc))
+            raise
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            raise TransactionError(f"PID request rejected: {exc}") from exc
+            error = f"PID request rejected: {exc}"
+            report = {"status": "rejected", "error": error}
+            self._remember(report, error)
+            raise TransactionError(error, report) from exc
         finally:
             panel.pid_transaction_active.clear()
+            self.lock.release()
+
+    def _remember(self, report, error=None):
+        report["recorded_at_utc"] = datetime.now(timezone.utc).isoformat()
+        report["map_path"] = str(self.panel.map_parser.map_path)
+        if error:
+            report["error"] = error
+        self.last_transaction = report
+        try:
+            temp = self.report_path.with_suffix(".json.tmp")
+            temp.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8")
+            temp.replace(self.report_path)
+        except (OSError, ValueError) as exc:
+            report["report_save_error"] = str(exc)
+
+    def readback(self):
+        # Only read commands, serialized with manual Linker/PID exchanges.
+        if not self.lock.acquire(blocking=False):
+            raise TransactionError("Another PID transaction is in progress")
+        self.panel.pid_transaction_active.set()
+        try:
+            socket = self.panel.thread_socket
+            if (self.panel.is_com_reload or not socket.is_alive() or not socket.received_packets
+                    or not getattr(self.panel.thread_publisher, "protocol_v2_verified", False)):
+                raise TransactionError("Linker receiver unavailable")
+            return PIDTransaction(socket.exchange_variable, self._map_addresses(), {}).readback()
+        finally:
+            self.panel.pid_transaction_active.clear()
             self.lock.release()
 
     def _handler_class(self):
@@ -127,6 +172,12 @@ class LinkerPidBridge:
                 self.wfile.write(body)
 
             def do_GET(self):
+                if self.path == "/pid/readback":
+                    try:
+                        self._send(200, bridge.readback())
+                    except Exception as exc:
+                        self._send(409, {"verified": False, "error": str(exc)})
+                    return
                 if self.path != "/pid/status":
                     self._send(404, {"error": "Not found"})
                     return

@@ -372,7 +372,7 @@ class Thread_publisher(threading.Thread):
                 # time_threshold = 1
 
                 if (max(tmp_time_list) > 1):
-                    print(f'Timeout! Lose {max(tmp_time_list) - 1} points.')
+                    print(f'波形缺 {max(tmp_time_list) - 1} 个采样点')
                     # print(tmp_time_list)
                     # print('over Time!')
 

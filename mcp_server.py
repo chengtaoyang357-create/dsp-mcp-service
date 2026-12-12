@@ -1,19 +1,18 @@
 from mcp.server import MCPServer
 
 from dsp_mcp_service.adapter import (
-    get_displacement_data,
     get_dsp_status as get_adapter_dsp_status,
     get_udp_scope_window,
     get_udp_analysis_window,
-    get_simulated_temperature,
     start_udp_receiver_if_configured,
 )
 from dsp_mcp_service.log_tools import get_recent_logs
 from dsp_mcp_service.response import make_response
 from dsp_mcp_service.waveform_analysis import summarize_window
+from integration.bearing_capture.tuning_workflow import TUNING_INSTRUCTIONS
 
 
-server = MCPServer("DSP MCP Demo")
+server = MCPServer("DSP MCP Demo", instructions=TUNING_INSTRUCTIONS)
 start_udp_receiver_if_configured()
 
 
@@ -125,94 +124,41 @@ def analyze_displacement_window(max_samples: int = 2048, preview_bins: int = 16)
 
 
 @server.tool()
-def read_temperature(connected: bool = True) -> dict:
-    """Read temperature when an explicitly mapped field is available."""
-    try:
-        result = get_simulated_temperature(connected)
-    except Exception as error:
-        return make_response(
-            status="error", simulated=False,
-            error=f"Temperature read failed: {error}", source="dsp_adapter",
-        )
-
-    if not isinstance(result, dict):
-        return make_response(
-            status="error", simulated=False,
-            error="温度数据不完整：适配层未返回对象",
-            source="dsp_adapter",
-        )
-
-    source = result.get("source", "dsp_adapter")
-    simulated = bool(result.get("simulated", False))
-    if result.get("status") != "success":
-        response = make_response(
-            status="error", simulated=simulated,
-            error=result.get("error", "温度读取失败"), source=source,
-        )
-        if result.get("state") is not None:
-            response["state"] = result["state"]
-        return response
-
-    required = ("device", "value", "unit", "timestamp")
-    missing = [key for key in required if key not in result or result[key] is None]
-    if missing:
-        return make_response(
-            status="error", simulated=simulated,
-            error=f"Temperature field is unavailable: {', '.join(missing)}",
-            source=source,
-        )
-
-    return make_response(
-        status="success",
-        data={
-            "device": result["device"],
-            "value": result["value"],
-            "unit": result["unit"],
-            "timestamp": result["timestamp"],
-            "timestamp_semantics": result.get("timestamp_semantics", "adapter time"),
-        },
-        simulated=simulated,
-        source=source,
-    )
-
-
-@server.tool()
 def read_displacement() -> dict:
-    """Read displacement fields from the latest valid sample."""
+    """读取上位机完成的四轴2秒指标、501点波形、轮次有效性与本轮实际PID。
+
+    开始整定/继续整定：先检查全零独立回读与初始限幅；有有效波形时比较历史，
+    输出下一组完整12项suggested_pid、理由和观察指标，由人工确认写入。
+    不完整数据需要补采，历史采集不是实时状态；本工具不写DSP。
+    """
+    from integration.bearing_capture.host_feedback import tuning_context
+    from integration.bearing_capture.pid_policy import phase_from_readback, phase_bounds
+    from urllib.request import urlopen
+    import json
     try:
-        result = get_displacement_data()
-    except Exception as error:
-        return make_response(
-            status="error", simulated=False,
-            error=f"Displacement read failed: {error}", source="dsp_adapter",
-        )
-
-    source = result.get("source", "dsp_adapter") if isinstance(result, dict) else "dsp_adapter"
-    simulated = bool(result.get("simulated", False)) if isinstance(result, dict) else False
-    if not isinstance(result, dict) or result.get("status") != "success":
-        response = make_response(
-            status="error", simulated=simulated,
-            error=(result.get("error", "Displacement data is unavailable")
-                   if isinstance(result, dict) else "Displacement adapter returned an invalid result"),
-            source=source,
-        )
-        if isinstance(result, dict) and result.get("state") is not None:
-            response["state"] = result["state"]
-        return response
-
-    return make_response(
-        status="success",
-        data={
-            "values": result["values"],
-            "unit": result.get("unit"),
-            "unit_confirmed": result.get("unit_confirmed", False),
-            "timestamp": result["timestamp"],
-            "timestamp_semantics": result.get("timestamp_semantics"),
-            "raw_fields": result.get("raw_fields"),
-        },
-        simulated=simulated,
-        source=source,
-    )
+        data = tuning_context()
+        try:
+            with urlopen("http://127.0.0.1:11038/pid/readback", timeout=12) as response:
+                data["current_pid_readback"] = json.load(response)
+        except Exception as exc:
+            data["current_pid_readback"] = {"verified": False, "error": str(exc)}
+        snapshot = data["current_pid_readback"]
+        if snapshot.get("verified") is True:
+            data["proposal_phase"] = phase_from_readback(snapshot.get("pid"))
+            try:
+                phase_bounds(data["pid_policy"], data["proposal_phase"])
+                data["phase_bounds_ready"] = True
+            except ValueError as exc:
+                data["phase_bounds_ready"] = False
+                data["phase_bounds_error"] = str(exc)
+        else:
+            data["proposal_phase"] = "unknown"
+            data["phase_bounds_ready"] = False
+        return make_response(status="success", data=data, simulated=False,
+                             source="host_capture_export")
+    except Exception as exc:
+        return make_response(status="error", simulated=False, source="host_capture_export",
+                             error=f"采集反馈不可用: {exc}")
 
 
 @server.tool()

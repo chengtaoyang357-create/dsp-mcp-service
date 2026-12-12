@@ -12,6 +12,25 @@ def _scope_source(monkeypatch):
     monkeypatch.syspath_prepend(str(path))
 
 
+@pytest.fixture(autouse=True)
+def isolated_pid_ui(monkeypatch, tmp_path, qt_application):
+    _scope_source(monkeypatch)
+    import bearing_panel
+    from integration.bearing_capture.pid_policy import NAMES
+    values = {name: 0.01 for name in NAMES}
+    monkeypatch.setattr(bearing_panel.BearingPanel, "_check_hardware_status", lambda self: None)
+    monkeypatch.setattr(bearing_panel.BearingPanel, "_check_feedback", lambda self: None)
+    original = bearing_panel.BearingPanel.__init__
+    def init(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        self._verified_pid = dict(values)
+    monkeypatch.setattr(bearing_panel.BearingPanel, "__init__", init)
+    limits = tmp_path / "policy.json"
+    limits.write_text(json.dumps({"max_delta_per_round": {a: {t: 1.0 for t in ("Kp", "Ki", "Kd")} for a in ("x1", "y1", "x2", "y2")}, "bounds": {a: {t: {"min": -10, "max": 10} for t in ("Kp", "Ki", "Kd")}
+                                               for a in ("x1", "y1", "x2", "y2")}}))
+    monkeypatch.setattr(bearing_panel, "POLICY_PATH", limits)
+
+
 def _proposal():
     return {"suggested_pid": {
         axis: {"Kp": 0.01, "Ki": 0.02, "Kd": 0.00001}
@@ -159,7 +178,7 @@ def test_scope_batch_button_uses_linker_bridge_after_confirmation(monkeypatch):
         monkeypatch.setattr(bearing_panel, "apply_device_pid", fake_apply)
         monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes)
         panel.prefill_pid_proposal(_proposal())
-        panel._hardware_status_results.put({"ready": True})
+        panel._hardware_status_results.put({"ready": True, "readback": {"verified": True, "pid": panel._verified_pid}})
         panel._poll_hardware_status()
         assert panel.hardware_button.isEnabled()
         panel._proposal_origin = "offline_demo"
@@ -174,7 +193,7 @@ def test_scope_batch_button_uses_linker_bridge_after_confirmation(monkeypatch):
             time.sleep(0.01)
         panel._poll_hardware_result()
         assert len(sent) == 1 and len(parse_suggested_pid({"suggested_pid": sent[0]})) == 12
-        assert "逐项独立回读一致" in panel.hardware_status.text()
+        assert "逐项独立回读一致" in panel.proposal_status.text()
         assert "DSP 独立回读" in panel.current_label.text()
     finally:
         panel.close()

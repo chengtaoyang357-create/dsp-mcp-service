@@ -154,111 +154,16 @@ def test_status_tool_rejects_incomplete_adapter_data(monkeypatch):
     assert "timestamp" in result["error"]
 
 
-def test_temperature_tool_reports_disconnection(monkeypatch):
-    monkeypatch.setattr(
-        mcp_server,
-        "get_simulated_temperature",
-        lambda connected: _temperature_result(
-            status="error",
-            value=None,
-            error="DSP 设备未连接",
-        ),
-    )
-
-    result = mcp_server.read_temperature(connected=False)
-
-    assert result["status"] == "error"
-    assert result["data"] is None
-    assert result["error"] == "DSP 设备未连接"
 
 
-def test_udp_temperature_remains_unsupported_without_a_mapped_field(monkeypatch):
-    monkeypatch.setattr(
-        mcp_server,
-        "get_simulated_temperature",
-        lambda _connected: {
-            "device": "DSP_TEST",
-            "value": None,
-            "unit": "°C",
-            "timestamp": "2026-10-27T00:00:00+00:00",
-            "status": "error",
-            "state": "unsupported_field",
-            "error": "Temperature is not present in the confirmed UDP telemetry field map",
-            "simulated": False,
-            "source": "dsp_udp",
-        },
-    )
-
-    result = mcp_server.read_temperature()
-
-    assert result["status"] == "error"
-    assert result["data"] is None
-    assert result["simulated"] is False
-    assert result["source"] == "dsp_udp"
-    assert result["state"] == "unsupported_field"
 
 
-def test_displacement_tool_preserves_udp_source_and_unconfirmed_unit(monkeypatch):
-    monkeypatch.setattr(
-        mcp_server,
-        "get_displacement_data",
-        lambda: {
-            "values": {"disp_x1": 1.25, "disp_y1": -2.5},
-            "unit": None,
-            "unit_confirmed": False,
-            "timestamp": "2026-10-27T00:00:00+00:00",
-            "timestamp_semantics": "host UDP receive time",
-            "status": "success",
-            "simulated": False,
-            "source": "dsp_udp",
-            "raw_fields": {"disp_x1": 1.25, "disp_y1": -2.5},
-        },
-    )
-
-    result = mcp_server.read_displacement()
-
-    assert result["status"] == "success"
-    assert result["data"]["values"]["disp_x1"] == 1.25
-    assert result["data"]["unit"] is None
-    assert result["data"]["unit_confirmed"] is False
-    assert result["simulated"] is False
-    assert result["source"] == "dsp_udp"
 
 
-def test_temperature_tool_converts_adapter_exception_to_error(monkeypatch):
-    def raise_adapter_error(_connected):
-        raise RuntimeError("模拟适配层故障")
-
-    monkeypatch.setattr(mcp_server, "get_simulated_temperature", raise_adapter_error)
-
-    result = mcp_server.read_temperature()
-
-    assert result["status"] == "error"
-    assert result["data"] is None
-    assert "模拟适配层故障" in result["error"]
 
 
-def test_temperature_tool_rejects_incomplete_success_data(monkeypatch):
-    monkeypatch.setattr(
-        mcp_server,
-        "get_simulated_temperature",
-        lambda _connected: _temperature_result(value=None),
-    )
-
-    result = mcp_server.read_temperature()
-
-    assert result["status"] == "error"
-    assert result["data"] is None
-    assert "value" in result["error"]
 
 
-def test_temperature_tool_rejects_non_object_adapter_data(monkeypatch):
-    monkeypatch.setattr(mcp_server, "get_simulated_temperature", lambda _connected: None)
-
-    result = mcp_server.read_temperature()
-
-    assert result["status"] == "error"
-    assert "未返回对象" in result["error"]
 
 
 def test_recent_logs_keeps_legacy_fields_and_adds_common_envelope(monkeypatch):
@@ -304,3 +209,7 @@ def test_client_parser_rejects_success_with_null_data():
     assert parsed["status"] == "error"
     assert parsed["data"]["data"] is None
     assert parsed["error"] == "工具成功响应缺少 data 数据"
+
+
+def test_temperature_tool_is_removed():
+    assert not hasattr(mcp_server, "read_temperature")

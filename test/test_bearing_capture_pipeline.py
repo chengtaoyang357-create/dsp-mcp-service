@@ -153,8 +153,7 @@ def test_gain_change_and_40000_point_buffer():
     assert len(record.gains) == 12
 
 
-def test_metrics_downsample_export():
-    tmp_path = ROOT / "integration/bearing_capture/test_output"
+def test_metrics_downsample_export(tmp_path):
     waveform = (10, 6, 4, 3, 2, 1)
     collector = CaptureCollector(10)
     collector.ingest([sample(100 + i, disp_x1=value, disp_y1=value / 2,
@@ -240,8 +239,10 @@ def test_linker_runner_reports_valid_stream_and_exports_offline(monkeypatch, tmp
     assert "capture 1 started" in output
     assert "6/6 ticks" in output
     assert "capture 1: window_complete, complete=True" in output
-    assert (tmp_path / "capture_e0_id1_raw.csv").exists()
-    assert json.loads((tmp_path / "capture_e0_id1_metrics.json").read_text())["complete"]
+    from integration.bearing_capture.experiment import active_directory
+    output_dir = active_directory(tmp_path)
+    assert (output_dir / "capture_e0_id1_raw.csv").exists()
+    assert json.loads((output_dir / "capture_e0_id1_metrics.json").read_text())["complete"]
 
 
 def test_missing_start_metrics_are_not_claimed():

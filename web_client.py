@@ -27,14 +27,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 ALLOWED_TOOLS = {
     "get_dsp_status",
     "read_displacement",
-    "read_temperature",
     "read_recent_logs",
     "analyze_displacement_window",
 }
 TOOL_LABELS = {
     "get_dsp_status": "DSP 状态查询",
-    "read_displacement": "位移数据读取",
-    "read_temperature": "温度数据读取",
+    "read_displacement": "四轴采集反馈 / 实际PID / 整定阶段",
     "read_recent_logs": "服务日志读取",
     "analyze_displacement_window": "波形摘要与人工调参依据",
 }

@@ -6,6 +6,10 @@ All addresses must come from the map loaded by that Linker instance.
 
 import math
 import struct
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from integration.bearing_capture.pid_policy import phase_from_readback, validate_phase, validate_step, validate_step_limits, phase_bounds
 
 
 AXES = ("x1", "y1", "x2", "y2")
@@ -66,6 +70,9 @@ def validate_policy(policy, proposed=None):
                 raise ValueError(f"Invalid {name} bounds")
             if proposed is not None and not low <= proposed[name] <= high:
                 raise ValueError(f"Proposed {name} exceeds configured min/max")
+    if policy.get("require_kd_bounds"):
+        phase_bounds(policy, "adjustment")
+    validate_step_limits(policy)
 
 
 def encode_variable(address, *, value=None, bits=32):
@@ -103,7 +110,8 @@ class PIDTransaction:
 
     def _read(self, name, *, bits=32):
         address = self.addresses[name]
-        return decode_reply(self.exchange(encode_variable(address, bits=bits)), address, bits=bits)
+        value = decode_reply(self.exchange(encode_variable(address, bits=bits)), address, bits=bits)
+        return as_float32(value) if bits == 32 else value
 
     def _write(self, name, value):
         address = self.addresses[name]
@@ -115,16 +123,26 @@ class PIDTransaction:
         if self._read("control_flag", bits=16) & 0b11:
             raise ValueError("Radial position loops are enabled; PID write is blocked")
 
+    def readback(self):
+        self._require_disabled()
+        values = {name: self._read(name) for name in PID_NAMES}
+        repeated = {name: self._read(name) for name in PID_NAMES}
+        self._require_disabled()
+        if any(struct.pack("<f", values[k]) != struct.pack("<f", repeated[k]) for k in PID_NAMES):
+            raise ValueError("PID changed while reading the 12-field snapshot")
+        return {"verified": True, "pid": values, "phase": phase_from_readback(values)}
+
     def apply(self, document):
         proposed = parse_requested_pid(document)
         report = {"status": "preflight", "attempted": [], "written": [],
-                  "readback": {}, "rollback": {}}
+                  "requested": proposed, "checks": {}, "readback": {}, "rollback": {}}
         try:
             validate_policy(self.policy)
             self._require_disabled()
-            baseline = {name: self._read(name) for name in PID_NAMES}
+            baseline = self.readback()["pid"]
             report["before"] = baseline
-            validate_policy(self.policy, proposed)
+            report["phase"] = phase_from_readback(baseline)
+            report["changes"] = validate_step(self.policy, proposed, baseline)
         except (ValueError, TimeoutError, OSError) as exc:
             raise TransactionError(f"PID preflight failed: {exc}", report) from exc
         try:
@@ -134,15 +152,20 @@ class PIDTransaction:
                 self._write(name, proposed[name])
                 report["written"].append(name)
                 actual = self._read(name)
+                report.setdefault("checks", {})[name] = {"requested": proposed[name], "actual": actual,
+                    "matched": struct.pack("<f", actual) == struct.pack("<f", proposed[name])}
+                report["readback"][name] = actual
                 if struct.pack("<f", actual) != struct.pack("<f", proposed[name]):
                     raise ValueError(f"Independent readback mismatch: {name}")
-                report["readback"][name] = actual
             self._require_disabled()
             report["status"] = "verified"
             return report
         except (ValueError, TimeoutError, OSError) as exc:
             report["status"] = "incomplete"
             report["error"] = str(exc)
+            if report["attempted"]:
+                failed = report["attempted"][-1]
+                report["checks"].setdefault(failed, {"requested": proposed[failed], "matched": False})["error"] = str(exc)
             try:
                 self._require_disabled()
             except (ValueError, TimeoutError, OSError) as state_exc:

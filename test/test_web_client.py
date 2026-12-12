@@ -176,12 +176,10 @@ def test_mcp_subprocess_discovers_and_calls_all_read_only_tools_over_http():
         assert names == {
             "get_dsp_status",
             "read_displacement",
-            "read_temperature",
             "read_recent_logs",
             "analyze_displacement_window",
         }
         schemas = {item["name"]: item["inputSchema"] for item in bridge.tools}
-        assert schemas["read_temperature"]["properties"]["connected"]["type"] == "boolean"
         assert schemas["read_recent_logs"]["properties"]["lines"]["type"] == "integer"
         httpd = LocalHTTPServer(("127.0.0.1", 0), bridge)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -195,7 +193,6 @@ def test_mcp_subprocess_discovers_and_calls_all_read_only_tools_over_http():
         for name, args in (
             ("get_dsp_status", {}),
             ("read_displacement", {}),
-            ("read_temperature", {}),
             ("read_recent_logs", {"lines": 2}),
             ("analyze_displacement_window", {}),
         ):
@@ -210,12 +207,12 @@ def test_mcp_subprocess_discovers_and_calls_all_read_only_tools_over_http():
         assert all("result" in result for result in results.values())
         # This checkout is configured for UDP. Without fresh hardware telemetry,
         # errors are correct and must retain simulated=False and dsp_udp source.
-        for name in ("get_dsp_status", "read_displacement", "read_temperature", "analyze_displacement_window"):
+        for name in ("get_dsp_status", "analyze_displacement_window"):
             payload = results[name]["result"]
             assert payload.get("simulated") is False
             assert payload.get("source") == "dsp_udp"
         assert bridge.status()["last_call"] is not None
-        assert len(bridge.status()["history"]) == 5
+        assert len(bridge.status()["history"]) == 4
     finally:
         if httpd:
             httpd.shutdown()

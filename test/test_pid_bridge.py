@@ -25,6 +25,7 @@ def modules(monkeypatch):
 
 def policy(tx):
     return {
+        "max_delta_per_round": {a: {t: 2.0 for t in ("Kp", "Ki", "Kd")} for a in ("x1", "y1", "x2", "y2")},
         "bounds": {axis: {f"K{term.lower()}": {"min": 0.5, "max": 1.5}
                          for term in ("P", "I")} for axis in tx.AXES},
     }
@@ -97,27 +98,22 @@ def test_bridge_http_roundtrip_and_blank_policy_gate(modules, tmp_path):
         assert len(report["readback"]) == 12
         assert socket.writes == list(tx.PID_NAMES)
         assert panel.pid_transaction_active.is_set() is False
+        saved = json.loads(policy_path.with_name("last_pid_write.json").read_text(encoding="utf-8"))
+        assert saved["status"] == "verified" and len(saved["checks"]) == 12
+        assert client._request("/pid/status", base_url=base_url)["last_transaction"] == saved
+        snapshot = client._request("/pid/readback", base_url=base_url)
+        assert snapshot["verified"] is True and len(snapshot["pid"]) == 12
+        assert socket.writes == list(tx.PID_NAMES)  # readback issues no writes
 
-        # The operator's current bounds also activate the same HTTP path.
-        # All writes below still target FakeSocket memory only.
+        # Production policy is deliberately blocked until bench limits exist.
         current = json.loads((root / "integration/dsh/pid_proposal_policy.json").read_text(encoding="utf-8"))
         policy_path.write_text(json.dumps(current), encoding="utf-8")
-        assert client._request("/pid/status", base_url=base_url)["ready"] is True
-        requested = {
-            axis: {
-                "Kp": sum(current["bounds"][axis]["Kp"].values()) / 2,
-                "Ki": sum(current["bounds"][axis]["Ki"].values()) / 2,
-                "Kd": 1.0,
-            }
-            for axis in tx.AXES
-        }
+        assert client._request("/pid/status", base_url=base_url)["ready"] is False
         socket.writes.clear()
-        report = client._request("/pid/apply", {"operator_confirmed": True,
-                                                "suggested_pid": requested},
-                                 timeout=20, base_url=base_url)
-        assert report["status"] == "verified"
-        assert len(report["readback"]) == 12
-        assert socket.writes == list(tx.PID_NAMES)
+        with pytest.raises(client.BridgeError, match="待确认"):
+            client._request("/pid/apply", {"operator_confirmed": True,
+                "suggested_pid": requested}, timeout=20, base_url=base_url)
+        assert not socket.writes
 
         socket.received_packets = 0
         assert client._request("/pid/status", base_url=base_url)["ready"] is False

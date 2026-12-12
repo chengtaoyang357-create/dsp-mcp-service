@@ -39,3 +39,7 @@ def status():
 def apply(suggested_pid):
     return _request("/pid/apply", {"operator_confirmed": True,
                                    "suggested_pid": suggested_pid}, timeout=90.0)
+
+
+def readback():
+    return _request("/pid/readback", timeout=12.0)

@@ -903,7 +903,7 @@ class Oscilloscope(QWidget):
                                         # 丢失数据判断
                                         if self.last_time_data is not None:
                                             if this_data[0] - self.last_time_data[-1] > 1:
-                                                print(f'Timeout! Lose {this_data[0] - self.last_time_data[-1] - 1} points.')
+                                                print(f'波形缺 {this_data[0] - self.last_time_data[-1] - 1} 个采样点')
                                         self.last_time_data = this_data
 
                                         # 时间数据固定不移位
